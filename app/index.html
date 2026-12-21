@@ -1,1 +1,1111 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歴史ならべかえ道場</title>
+<meta name="claude:search" content="中学歴史の年代整序（出来事の並べ替え）をくり返し練習するWebアプリ。出来事カードをタップして古い順に並べ、答え合わせのあとに「なぜこの順か」の解説、前後の出来事も入った流れの年表、タップで説明が出る語句が表示される。入試型の問題、ランダムな年代ドリル、まちがえた問題の復習がある。藍色と朱色の、教科書のようにすっきりした画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#f2f3f6;--card:#ffffff;--raise:#f7f8fa;--ink:#151a28;--sub:#4d5568;--edge:#7c8599;--line:#dde1e8;
+--aitx:#24438f;--shu:#b3301a;--shuf:#b3301a;--onshu:#ffffff;--sel:#1d3775;--onsel:#ffffff;
+--ok:#0b6b40;--ng:#b42318;--okb:#e6f4ec;--ngb:#fcebe8;--shu2:#fcefeb;--tmb:#fdf0ec;
+--hd:#1d3775;--hdt:#ffffff;--hds:#dbe3f7;--focus:#1d3775;--shadow:rgb(21 26 40/.10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#0f1013;--card:#191b20;--raise:#22252b;--ink:#eef0f4;--sub:#b0b7c3;--edge:#7f8796;--line:#2c3038;
+--aitx:#aebffa;--shu:#ff9f80;--shuf:#f08a68;--onshu:#1a0c07;--sel:#c7d4fb;--onsel:#0e1733;
+--ok:#7ee2ae;--ng:#ff9a90;--okb:#152b21;--ngb:#33191a;--shu2:#2e1d18;--tmb:#33211b;
+--hd:#15171c;--hdt:#f4f5f8;--hds:#b0b7c3;--focus:#c7d4fb;--shadow:rgb(0 0 0/.5)}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#0f1013;--card:#191b20;--raise:#22252b;--ink:#eef0f4;--sub:#b0b7c3;--edge:#7f8796;--line:#2c3038;
+--aitx:#aebffa;--shu:#ff9f80;--shuf:#f08a68;--onshu:#1a0c07;--sel:#c7d4fb;--onsel:#0e1733;
+--ok:#7ee2ae;--ng:#ff9a90;--okb:#152b21;--ngb:#33191a;--shu2:#2e1d18;--tmb:#33211b;
+--hd:#15171c;--hdt:#f4f5f8;--hds:#b0b7c3;--focus:#c7d4fb;--shadow:rgb(0 0 0/.5)}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+ word-break:keep-all;overflow-wrap:anywhere;line-break:strict;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+p,li,.bd,.arrow span,.more,.why .q,.why button{text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;word-break:keep-all;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{cursor:default}
+
+/* ---------- header ---------- */
+header{background:var(--hd);color:var(--hdt);border-bottom:3px solid var(--shuf);padding:18px 16px 20px}
+header .in{max-width:1080px;margin:auto;display:flex;gap:14px;align-items:center}
+header h1{font-size:clamp(24px,5.4vw,36px);line-height:1.2;margin:0;letter-spacing:.02em}
+header p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--hds)}
+.mark{flex:none;width:48px;height:48px}
+
+main{max-width:1080px;margin:auto;padding:16px 16px 56px}
+.panel{background:var(--card);border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid var(--line)}
+h2{font-size:15px;letter-spacing:.04em;margin:0 0 12px;color:var(--sub);font-weight:700}
+
+/* ---------- home ---------- */
+.home{display:grid;gap:16px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home .wide{grid-column:1/-1}}
+.home .panel{margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seg.four{grid-template-columns:1fr}
+.opt{display:block;width:100%;min-height:56px;border:1.5px solid var(--edge);border-radius:12px;padding:10px 14px 10px 12px;text-align:left;background:var(--card)}
+.oi{--lw:auto;display:grid;width:100%;min-height:33px;grid-template-columns:16px minmax(0,1fr);grid-template-areas:"ck b" ". s";align-items:center;align-content:center;justify-items:start;column-gap:10px;row-gap:2px}
+.oi::before{grid-area:ck;content:"";justify-self:center;width:11px;height:6px;border-left:2.5px solid transparent;border-bottom:2.5px solid transparent;transform:translateY(-2px) rotate(-45deg)}
+.opt[aria-pressed=true] .oi::before{border-color:currentColor}
+.oi b{grid-area:b;display:block;font-size:17px;line-height:1.35}
+.oi small{grid-area:s;color:var(--sub);font-size:14px;line-height:1.45;display:block}
+.seg.four .oi{--lw:6.9em;grid-template-columns:16px var(--lw) minmax(0,1fr);grid-template-areas:"ck b s"}
+.seg.four .oi small{padding-left:4px}
+.opt[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--onsel)}
+.opt[aria-pressed=true] small{color:var(--onsel)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--edge);background:transparent;color:var(--ink);font-size:16px;line-height:1.25;text-align:center;vertical-align:top}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--onsel);font-weight:700}
+.chip[aria-pressed=true]::before{content:"";flex:none;display:inline-block;width:11px;height:6px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+.go{display:block;width:100%;min-height:60px;padding:10px 16px;border-radius:14px;background:var(--shuf);color:var(--onshu);font-size:19px;font-weight:700;line-height:1.4;box-shadow:0 3px 0 var(--shadow)}
+.go:disabled{background:transparent;color:var(--sub);border:1.5px dashed var(--edge);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;color:var(--sub);font-size:13px;line-height:1.3;display:flex;flex-direction:column-reverse;gap:2px}
+.stats b{color:var(--ink);font-size:22px;line-height:1.1;margin:0;font-variant-numeric:tabular-nums}
+
+/* ---------- play ---------- */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);font-size:15px}
+.top .sp{flex:1}
+.pill{font-size:14px;color:var(--sub)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:2px 10px;border-radius:12px;background:transparent;color:var(--sub);border:1.5px solid var(--edge)}
+.tag.c{color:var(--shu);border-color:var(--shu)}
+.theme{font-size:clamp(21px,3.4vw,26px);font-weight:700;margin:10px 0 6px;line-height:1.4;text-wrap:balance}
+.ask{color:var(--sub);margin:0 0 16px;font-size:15px;line-height:1.65}
+.play{display:grid;gap:18px}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.colh{font-size:14px;font-weight:700;color:var(--sub);margin:0 0 8px;letter-spacing:.04em}
+.slots,.pool{display:grid;gap:8px}
+.slot{display:flex;align-items:flex-start;gap:10px;min-height:56px;border:1.5px dashed var(--edge);border-radius:12px;padding:12px 12px;width:100%;text-align:left;background:transparent}
+.slot .no{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--edge);color:var(--sub);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
+.slot.f{border-style:solid;background:var(--raise)}
+.slot.f .no{background:var(--sel);border-color:var(--sel);color:var(--onsel)}
+.slot .tx{flex:1;font-size:16px;line-height:1.55;padding-top:1px}
+.slot .rm{flex:none;font-size:13px;line-height:1;color:var(--sub);border:1px solid var(--edge);border-radius:8px;padding:5px 7px;margin-top:2px}
+.k{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--shuf);color:var(--onshu);font-weight:700;font-size:14px;line-height:1;vertical-align:2px;margin-right:8px}
+.tx>.k,.ct>.k{float:left;margin-top:1px}
+.cardb{display:block;text-align:left;min-height:56px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--edge);background:var(--raise);box-shadow:0 3px 0 var(--shadow);font-size:16px;line-height:1.55;width:100%}
+.cardb .ct{display:block}
+.cardb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.cardb.used{opacity:.4;box-shadow:none;border-style:dashed;background:transparent}
+.hint{display:inline-block;font-size:13px;line-height:1.5;color:var(--aitx);border:1px solid var(--aitx);border-radius:8px;padding:0 8px;margin-top:6px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts button{min-height:52px;border-radius:12px;padding:0 18px;border:1.5px solid var(--edge);background:var(--card);font-size:16px;flex:1 1 auto}
+.acts .main{flex:2 1 200px;background:var(--shuf);border-color:var(--shuf);color:var(--onshu);font-weight:700;font-size:18px}
+.acts button:disabled{opacity:.45}
+.acts .main:disabled{background:transparent;color:var(--sub);border:1.5px dashed var(--edge);opacity:1}
+
+/* ---------- result ---------- */
+.res{display:grid;gap:16px;max-width:780px;margin:0 auto}
+.res .panel{margin:0}
+.verdict{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;margin-bottom:14px}
+.verdict.ok{background:var(--okb)}.verdict.ng{background:var(--ngb)}
+.verdict .big{flex:none;font-size:44px;font-weight:700;line-height:1}
+.verdict.ok .big{color:var(--ok)}.verdict.ng .big{color:var(--ng)}
+.verdict .vt{font-weight:700;font-size:19px;line-height:1.3}
+.codes{font-size:14px;color:var(--sub);display:grid;grid-template-columns:auto 1fr;gap:0 10px;margin-top:4px;align-items:baseline}
+.codes b{color:var(--ink);font-size:17px;letter-spacing:.04em;word-break:normal;overflow-wrap:anywhere}
+.codes .me{color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.chain{margin:10px 0 0}
+.ev{padding:12px 14px;border-radius:12px;background:var(--raise);border:1px solid var(--line)}
+.evh{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.evh .k{margin-right:0}
+.ev .yr{flex:none;font-weight:700;color:var(--aitx);font-size:17px;font-variant-numeric:tabular-nums}
+.ev .mk{margin-left:auto;flex:none;font-weight:700;font-size:13px;line-height:1.4;padding:2px 8px;border-radius:10px;border:1.5px solid currentColor;white-space:nowrap}
+.ev .mk.x{color:var(--ng)}.ev .mk.o{color:var(--ok)}
+.ev .bd{font-size:16px;line-height:1.6}
+.ev .bd small{display:block;color:var(--sub);font-size:14px;line-height:1.55;margin-top:4px}
+.ev .bd small.src{font-size:12.5px}
+.arrow{display:flex;gap:10px;padding:10px 4px 10px 12px;font-size:15px;line-height:1.65}
+.arrow:before{content:"↓";flex:none;font-weight:700;color:var(--shu);font-size:20px;line-height:1.25}
+.notes{margin:8px 0 0;padding-left:1.4em}.notes li{margin:6px 0}
+.lbl{font-size:14px;font-weight:700;color:var(--shu);margin:18px 0 8px;letter-spacing:.04em}
+.tl{position:relative;height:58px;margin:14px 12px 0}
+.tl .bar{position:absolute;left:0;right:0;top:22px;height:3px;border-radius:2px;background:var(--edge)}
+.tl .dot{position:absolute;top:12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--shuf);color:var(--onshu);font-size:12px;display:grid;place-items:center;font-weight:700;border:2px solid var(--card)}
+.tl .y{position:absolute;top:40px;font-size:13px;color:var(--sub);transform:translateX(-50%);white-space:nowrap}
+.tl .y.l{transform:none}.tl .y.r{transform:translateX(-100%)}
+.more{border-left:4px solid var(--shu);padding:12px 14px;margin:18px 0 0;background:var(--shu2);border-radius:0 10px 10px 0;font-size:15px;line-height:1.7}
+.more b{color:var(--shu)}
+.why{margin-top:18px;border:1.5px solid var(--edge);border-radius:14px;padding:14px}
+.why .q{font-weight:700;margin-bottom:8px;line-height:1.55}
+.why button{display:block;width:100%;text-align:left;min-height:50px;padding:10px 12px;margin:8px 0 0;border-radius:10px;border:1.5px solid var(--edge);background:var(--card);line-height:1.5;font-size:16px}
+.why button.o{border-color:var(--ok);background:var(--okb)}
+.why button.o:before{content:"○ ";color:var(--ok);font-weight:700}
+.why button.x{border-color:var(--ng);background:var(--ngb)}.why button.x:before{content:"× ";color:var(--ng);font-weight:700}
+.ref{font-size:14px;color:var(--sub);margin-top:16px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
+.empty{color:var(--sub);text-align:center;padding:20px}
+.about{font-size:14px;color:var(--sub);line-height:1.7}
+.about summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:700;font-size:16px}
+.about li{margin:4px 0}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tchip{min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid var(--edge);color:var(--ink);background:transparent;font-size:15px;font-weight:700;line-height:1.3}
+.tm{padding:0 1px;border-bottom:2px dotted var(--shu);background:var(--tmb);font:inherit;color:inherit;line-height:inherit;border-radius:2px;word-break:keep-all}
+.sec{border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+.sec>summary{cursor:pointer;min-height:46px;display:flex;align-items:center;flex-wrap:wrap;font-weight:700;color:var(--ink);font-size:16px;list-style:none;gap:2px 8px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary:before{content:"▾";color:var(--shu);width:1em}.sec:not([open])>summary:before{content:"▸"}
+.sec small{font-weight:400;color:var(--sub);font-size:13px}
+.flow{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-left:2px solid var(--edge)}
+.flow li{position:relative;display:grid;grid-template-columns:5.2em 1fr;gap:2px 10px;align-items:baseline;padding:7px 8px 7px 12px;font-size:15px;color:var(--sub);line-height:1.55}
+.flow li:before{content:"";position:absolute;left:-21px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--edge);border:2px solid var(--card)}
+.flow li .fy{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow li .k{width:22px;height:22px;font-size:12px;margin-right:6px;vertical-align:1px}
+.flow li.it{color:var(--ink);font-size:16px;font-weight:700;background:var(--shu2);border-radius:10px;margin:3px 0}
+.flow li.it:before{background:var(--shuf);width:16px;height:16px;left:-23px;top:13px}
+.sheetbg{position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:720px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgb(0 0 0/.3);border:1px solid var(--line);line-height:1.75}
+.sheet h3{margin:0;font-size:24px;line-height:1.3}.sheet .rd{color:var(--sub);font-size:14px}
+.sheet p{margin:10px 0}
+.sheet .x{float:right;min-width:44px;min-height:44px;font-size:22px;border-radius:22px;background:var(--raise);border:1.5px solid var(--edge);margin:0 0 8px 12px}
+.sheet ul{padding-left:1.2em;margin:6px 0}.sheet li{margin:4px 0}
+.sheet .src{font-size:13px;color:var(--sub);margin-top:12px}
+
+@media(max-width:560px){.seg:not(.four){grid-template-columns:1fr}.seg:not(.four) .opt{min-height:52px}.seg:not(.four) .oi{--lw:5.6em;grid-template-columns:16px var(--lw) minmax(0,1fr);grid-template-areas:"ck b s"}.seg:not(.four) .oi small{padding-left:4px}}
+@media(max-width:480px){
+ main{padding:12px 12px 48px}
+ .panel{padding:16px 14px}
+ header{padding:14px 14px 16px}.mark{width:40px;height:40px}
+ .seg{gap:8px}
+ .stats{gap:6px}.stats b{font-size:20px}
+ .flow li{grid-template-columns:1fr;gap:0}
+ .flow li .fy{font-size:13px}
+ .arrow{padding-left:4px}
+ .slot .rm{font-size:0;border:0;padding:0;width:22px;text-align:center;margin-top:0}
+ .slot .rm::before{content:"×";font-size:20px;line-height:1.3;color:var(--sub)}
+ .acts button{flex:1 1 100%}
+ .acts #hint,.acts #reset{flex:1 1 40%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.cardb:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="12" rx="4" fill="#fff" opacity=".95"/><rect x="4" y="26" width="56" height="12" rx="4" fill="#fff" opacity=".7"/><rect x="4" y="44" width="56" height="12" rx="4" fill="#fff" opacity=".45"/><circle cx="12" cy="14" r="4" fill="#e8603c"/><circle cx="12" cy="32" r="4" fill="#e8603c"/><circle cx="12" cy="50" r="4" fill="#e8603c"/></svg>
+<div><h1>歴史ならべかえ道場</h1><p>古い​ものから​順に。​そして、​なぜ​その順​なのかまで。</p></div>
+</div></header>
+<main id="app"><p class="empty">読みこみ中…</p></main>
+
+<!-- ===== 出来事データ =====
+  id: 問題から参照する名前（英数字）  y: 西暦  m: 月（同じ年の出来事を並べるときだけ）  d: 日
+  era: 時代名  t: カードに出す文  n: 解説に出す一言  w: 1なら世界の出来事
+  s: 年の照合元（下の SOURCES を参照。S0 は未照合） -->
+<script type="application/json" id="events">
+[
+{"id": "kinin", "y": 57, "era": "弥生", "t": "奴国の王が後漢に使いを送り、金印を授けられる", "n": "『後漢書』東夷伝。志賀島で見つかった金印", "s": "S4"},
+{"id": "himiko", "y": 239, "era": "弥生", "t": "邪馬台国の卑弥呼が魏に使いを送る", "n": "『魏志』倭人伝。「親魏倭王」の称号", "s": "S4"},
+{"id": "bu", "y": 478, "era": "古墳", "t": "倭王武が中国南朝の宋に使いを送る", "n": "ワカタケル大王（雄略天皇）とされる", "s": "S0"},
+{"id": "setsusho", "y": 593, "era": "飛鳥", "t": "聖徳太子（厩戸皇子）が推古天皇の政治を助け始める", "n": "蘇我馬子と協力して天皇中心の国づくり", "s": "S0"},
+{"id": "kani", "y": 603, "era": "飛鳥", "t": "冠位十二階を定め、才能のある人を役人に取り立てる", "n": "家柄にとらわれない人材登用", "s": "S4"},
+{"id": "kenpo17", "y": 604, "era": "飛鳥", "t": "十七条の憲法で役人の心構えを示す", "n": "「和を以て貴しと為す」", "s": "S5"},
+{"id": "kenzui", "y": 607, "era": "飛鳥", "t": "小野妹子を隋に送る", "n": "対等な立場での国交をめざした遣隋使", "s": "S5"},
+{"id": "kento1", "y": 630, "era": "飛鳥", "t": "初めて遣唐使を送る", "n": "隋がほろび唐が建国（618年）した後", "s": "S0"},
+{"id": "taika", "y": 645, "era": "飛鳥", "t": "中大兄皇子と中臣鎌足が蘇我氏を倒し、大化の改新が始まる", "n": "土地と人民を国のものとする公地公民の方針", "s": "S3"},
+{"id": "hakuson", "y": 663, "era": "飛鳥", "t": "百済を助けるため出兵し、白村江の戦いで唐・新羅に敗れる", "n": "敗戦後、九州に防人や水城を置く", "s": "S0"},
+{"id": "jinshin", "y": 672, "era": "飛鳥", "t": "天智天皇の死後、あとつぎ争いの壬申の乱が起こる", "n": "勝った大海人皇子が天武天皇に", "s": "S3"},
+{"id": "taiho", "y": 701, "era": "飛鳥", "t": "大宝律令が完成し、律令国家のしくみが整う", "n": "唐の律令にならう。租・庸・調", "s": "S3"},
+{"id": "kojiki", "y": 712, "era": "奈良", "t": "『古事記』がまとめられる", "n": "8年後に『日本書紀』", "s": "S0"},
+{"id": "heijo", "y": 710, "era": "奈良", "t": "都が奈良の平城京に移る", "n": "唐の長安にならった都", "s": "S3"},
+{"id": "sanze", "y": 723, "era": "奈良", "t": "三世一身法で、新しく開いた土地を3代まで私有できるようにする", "n": "人口増加で口分田が足りなくなった", "s": "S0"},
+{"id": "konden", "y": 743, "era": "奈良", "t": "墾田永年私財法で、開いた土地をいつまでも私有できるようにする", "n": "貴族や寺社の私有地が広がり、のちの荘園へ", "s": "S0"},
+{"id": "daibutsu", "y": 752, "era": "奈良", "t": "東大寺の大仏が完成し、開眼の儀式が行われる", "n": "聖武天皇が仏教の力で国を守ろうとした", "s": "S0"},
+{"id": "heian", "y": 794, "era": "平安", "t": "桓武天皇が都を平安京に移す", "n": "寺院勢力から離れて政治を立て直す", "s": "S3"},
+{"id": "tamura", "y": 797, "era": "平安", "t": "坂上田村麻呂が征夷大将軍に任じられる", "n": "東北の蝦夷を従わせるため", "s": "S4"},
+{"id": "kentoend", "y": 894, "era": "平安", "t": "菅原道真の意見で遣唐使の派遣が停止される", "n": "唐の衰え。のちに国風文化が栄える", "s": "S5"},
+{"id": "kokin", "y": 905, "era": "平安", "t": "『古今和歌集』がまとめられる", "n": "かな文字の広まりと国風文化", "s": "S0"},
+{"id": "masakado", "y": 935, "era": "平安", "t": "平将門が関東で反乱を起こす", "n": "同じころ西日本では藤原純友が反乱。武士の力が目立ち始める", "s": "S5"},
+{"id": "michinaga", "y": 1016, "era": "平安", "t": "藤原道長が摂政となる", "n": "娘を天皇のきさきにして権力をにぎる摂関政治", "s": "S0"},
+{"id": "byodoin", "y": 1053, "era": "平安", "t": "藤原頼通が平等院鳳凰堂を建てる", "n": "浄土信仰の広まり", "s": "S0"},
+{"id": "insei", "y": 1086, "era": "平安", "t": "白河上皇が院政を始める", "n": "位をゆずった上皇が政治を動かす。摂関家の力が弱まる", "s": "S5"},
+{"id": "hogen", "y": 1156, "era": "平安", "t": "天皇と上皇の対立から保元の乱が起こる", "n": "武士の力で争いが決着", "s": "S5"},
+{"id": "heiji", "y": 1159, "era": "平安", "t": "平治の乱で平清盛が源義朝を破る", "n": "源頼朝は伊豆へ流される", "s": "S5"},
+{"id": "kiyomori", "y": 1167, "era": "平安", "t": "平清盛が武士として初めて太政大臣になる", "n": "日宋貿易で富をたくわえる", "s": "S5"},
+{"id": "dannoura", "y": 1185, "m": 3, "era": "平安", "t": "壇ノ浦の戦いで平氏がほろびる", "n": "源義経の活躍", "s": "S3"},
+{"id": "shugojito", "y": 1185, "m": 11, "era": "鎌倉", "t": "源頼朝が国ごとに守護、荘園などに地頭を置く", "n": "義経をとらえることを理由に朝廷に認めさせた", "s": "S0"},
+{"id": "yoritomo", "y": 1192, "era": "鎌倉", "t": "源頼朝が征夷大将軍に任じられる", "n": "御恩と奉公の主従関係", "s": "S3"},
+{"id": "jokyu", "y": 1221, "era": "鎌倉", "t": "後鳥羽上皇が兵を挙げた承久の乱で、幕府が勝つ", "n": "京都に六波羅探題を置き朝廷を監視", "s": "S3"},
+{"id": "goseibai", "y": 1232, "era": "鎌倉", "t": "北条泰時が御成敗式目を定める", "n": "武士の慣習をもとにした裁判の基準", "s": "S5"},
+{"id": "bunei", "y": 1274, "era": "鎌倉", "t": "元軍が九州北部に攻めてくる（文永の役）", "n": "執権は北条時宗。集団戦法と火薬の武器", "s": "S8"},
+{"id": "koan", "y": 1281, "era": "鎌倉", "t": "元軍が再び攻めてくる（弘安の役）", "n": "石塁（防塁）で上陸を防ぐ", "s": "S8"},
+{"id": "tokusei", "y": 1297, "era": "鎌倉", "t": "幕府が永仁の徳政令を出し、御家人の借金を帳消しにする", "n": "元寇の恩賞不足などで御家人が苦しむ", "s": "S0"},
+{"id": "kamakura_end", "y": 1333, "era": "鎌倉", "t": "足利尊氏らが味方し、鎌倉幕府がほろびる", "n": "後醍醐天皇の呼びかけ", "s": "S3"},
+{"id": "kenmu", "y": 1334, "era": "南北朝", "t": "後醍醐天皇が建武の新政を始める", "n": "公家を重んじたため武士の不満が高まり、2年あまりで崩れる", "s": "S0"},
+{"id": "takauji", "y": 1338, "era": "南北朝", "t": "足利尊氏が征夷大将軍となる", "n": "京都に北朝、吉野に南朝。南北朝時代", "s": "S3"},
+{"id": "nanboku", "y": 1392, "era": "室町", "t": "足利義満が南北朝を統一する", "n": "室町幕府の全盛期", "s": "S3"},
+{"id": "kinkaku", "y": 1397, "era": "室町", "t": "足利義満が京都の北山に金閣を建てる", "n": "北山文化", "s": "S0"},
+{"id": "kango", "y": 1404, "era": "室町", "t": "明との間で勘合を用いた貿易が始まる", "n": "倭寇と正式な貿易船を区別するための勘合", "s": "S0"},
+{"id": "shocho", "y": 1428, "era": "室町", "t": "近江の馬借らが徳政を求めて正長の土一揆を起こす", "n": "惣（村の自治）の力", "s": "S0"},
+{"id": "onin", "y": 1467, "era": "室町", "t": "将軍のあとつぎ争いなどから応仁の乱が始まる", "n": "京都が焼け野原に。下剋上の風潮", "s": "S3"},
+{"id": "yamashiro", "y": 1485, "era": "室町", "t": "山城国一揆で、武士と農民が守護大名を追い出す", "n": "8年間自治を行う", "s": "S0"},
+{"id": "kaga", "y": 1488, "era": "室町", "t": "加賀の一向一揆で、浄土真宗の信者が守護大名を倒す", "n": "約100年にわたり自治", "s": "S0"},
+{"id": "teppo", "y": 1543, "era": "戦国", "t": "種子島に流れ着いたポルトガル人により鉄砲が伝わる", "n": "堺や国友で大量生産される", "s": "S7"},
+{"id": "xavier", "y": 1549, "era": "戦国", "t": "イエズス会のザビエルが鹿児島に来てキリスト教を伝える", "n": "宗教改革に対抗したカトリック側の布教", "s": "S7"},
+{"id": "okehazama", "y": 1560, "era": "戦国", "t": "織田信長が桶狭間の戦いで今川義元を破る", "n": "信長が台頭するきっかけ", "s": "S0"},
+{"id": "muromachi_end", "y": 1573, "era": "戦国", "t": "織田信長が足利義昭を京都から追放し、室町幕府がほろびる", "n": "", "s": "S0"},
+{"id": "nagashino", "y": 1575, "era": "安土桃山", "t": "長篠の戦いで、織田・徳川連合軍が鉄砲を使って武田氏を破る", "n": "鉄砲が戦い方を変えた", "s": "S7"},
+{"id": "honnoji", "y": 1582, "m": 6, "era": "安土桃山", "t": "本能寺の変で織田信長がたおれる", "n": "家臣の明智光秀にせめられる", "s": "S7"},
+{"id": "kenchi", "y": 1582, "m": 7, "era": "安土桃山", "t": "豊臣秀吉が太閤検地を始める", "n": "田畑の広さや石高を調べ、耕作者を検地帳に登録", "s": "S0"},
+{"id": "bateren", "y": 1587, "era": "安土桃山", "t": "豊臣秀吉がバテレン追放令を出し、宣教師を国外に追放する", "n": "貿易は認めたので禁教は徹底しなかった", "s": "S10"},
+{"id": "katanagari", "y": 1588, "era": "安土桃山", "t": "豊臣秀吉が刀狩令を出し、農民から武器を取り上げる", "n": "検地とあわせて兵農分離が進む", "s": "S0"},
+{"id": "unify", "y": 1590, "era": "安土桃山", "t": "豊臣秀吉が北条氏を倒し、全国を統一する", "n": "", "s": "S10"},
+{"id": "bunroku", "y": 1592, "era": "安土桃山", "t": "豊臣秀吉が朝鮮に大軍を送る（文禄の役）", "n": "明の征服をめざした", "s": "S0"},
+{"id": "sekigahara", "y": 1600, "era": "安土桃山", "t": "関ヶ原の戦いで徳川家康が石田三成らを破る", "n": "天下分け目の戦い", "s": "S3"},
+{"id": "edo", "y": 1603, "era": "江戸", "t": "徳川家康が征夷大将軍となり、江戸に幕府を開く", "n": "", "s": "S3"},
+{"id": "satsuma_ryukyu", "y": 1609, "era": "江戸", "t": "薩摩藩が琉球王国を武力で従える", "n": "琉球は中国との朝貢も続ける両属の状態に", "s": "S0"},
+{"id": "bukeshohatto", "y": 1615, "era": "江戸", "t": "幕府が武家諸法度を定め、大名を取りしまる", "n": "同じ年に大阪夏の陣で豊臣氏がほろびる", "s": "S0", "m": 7},
+{"id": "sankin", "y": 1635, "era": "江戸", "t": "徳川家光が参勤交代を制度として定める", "n": "大名は1年おきに江戸と領地を行き来", "s": "S0"},
+{"id": "shimabara", "y": 1637, "era": "江戸", "t": "重い年貢とキリスト教の取りしまりに反発し、島原・天草一揆が起こる", "n": "天草四郎（益田時貞）が中心", "s": "S8"},
+{"id": "portugal", "y": 1639, "era": "江戸", "t": "幕府がポルトガル船の来航を禁止する", "n": "一揆のあと禁教をいっそう強める", "s": "S8"},
+{"id": "dejima", "y": 1641, "era": "江戸", "t": "オランダ商館を長崎の出島に移す", "n": "いわゆる「鎖国」の体制が固まる", "s": "S8"},
+{"id": "kyoho", "y": 1716, "era": "江戸", "t": "徳川吉宗が享保の改革を始める", "n": "目安箱・公事方御定書・上げ米の制", "s": "S3"},
+{"id": "kujikata", "y": 1742, "era": "江戸", "t": "裁判の基準となる公事方御定書が定められる", "n": "享保の改革の政策", "s": "S0"},
+{"id": "tanuma", "y": 1772, "era": "江戸", "t": "田沼意次が老中となり、商人の力を利用した政治を進める", "n": "株仲間の奨励・長崎貿易の拡大。わいろが問題に", "s": "S0"},
+{"id": "kaitai", "y": 1774, "era": "江戸", "t": "杉田玄白らがオランダ語の医学書を訳した『解体新書』を出す", "n": "蘭学の発展", "s": "S0"},
+{"id": "kansei", "y": 1787, "era": "江戸", "t": "松平定信が寛政の改革を始める", "n": "旧里帰農令・囲い米・棄捐令・朱子学以外の学問を禁止", "s": "S0"},
+{"id": "laxman", "y": 1792, "era": "江戸", "t": "ロシアのラクスマンが根室に来て通商を求める", "n": "外国船が日本近海に現れ始める", "s": "S3"},
+{"id": "ikokusen", "y": 1825, "era": "江戸", "t": "幕府が異国船打払令を出す", "n": "日本に近づく外国船を砲撃して追い払う方針", "s": "S0"},
+{"id": "oshio", "y": 1837, "era": "江戸", "t": "大阪で元役人の大塩平八郎が反乱を起こす", "n": "天保のききんで苦しむ人々を救おうとした", "s": "S0"},
+{"id": "tenpo", "y": 1841, "era": "江戸", "t": "水野忠邦が天保の改革を始める", "n": "株仲間の解散・倹約令・人返しの法", "s": "S0"},
+{"id": "perry", "y": 1853, "era": "江戸", "t": "ペリーが浦賀に来航し、開国を求める", "n": "", "s": "S2"},
+{"id": "washin", "y": 1854, "era": "江戸", "t": "日米和親条約を結び、下田と函館を開く", "n": "", "s": "S2"},
+{"id": "tsusho", "y": 1858, "era": "江戸", "t": "日米修好通商条約を結ぶ", "n": "領事裁判権を認め、関税自主権がない不平等条約", "s": "S2"},
+{"id": "sakuradamon", "y": 1860, "era": "江戸", "t": "大老の井伊直弼が江戸城の桜田門外で暗殺される", "n": "安政の大獄への反発", "s": "S2"},
+{"id": "choshu", "y": 1863, "era": "江戸", "t": "長州藩が下関海峡を通る外国船を砲撃する", "n": "攘夷の実行", "s": "S0", "m": 5},
+{"id": "shimonoseki_bombard", "y": 1864, "era": "江戸", "t": "4か国の艦隊が下関の砲台を攻撃し占領する", "n": "長州藩は攘夷が無理だと知る", "s": "S2"},
+{"id": "satcho", "y": 1866, "era": "江戸", "t": "坂本龍馬らの仲立ちで薩長同盟が結ばれる", "n": "倒幕へ", "s": "S1"},
+{"id": "taisei", "y": 1867, "m": 10, "era": "江戸", "t": "徳川慶喜が政権を朝廷に返す（大政奉還）", "n": "このあと王政復古の大号令", "s": "S1"},
+{"id": "boshin", "y": 1868, "m": 1, "era": "明治", "t": "鳥羽・伏見の戦いから戊辰戦争が始まる", "n": "旧幕府軍と新政府軍の戦い（〜1869年）", "s": "S2"},
+{"id": "gokajo", "y": 1868, "m": 3, "era": "明治", "t": "五箇条の御誓文で新しい政治の方針を示す", "n": "", "s": "S2", "d": 14},
+{"id": "gobo", "y": 1868, "m": 3, "era": "明治", "t": "五榜の掲示で、キリスト教の禁止が引き続き示される", "n": "五箇条の御誓文の翌日。1873年に禁教の高札が撤去される", "s": "S0", "d": 15},
+{"id": "hanseki", "y": 1869, "era": "明治", "t": "版籍奉還で、大名が土地と人民を天皇に返す", "n": "", "s": "S2"},
+{"id": "haihan", "y": 1871, "m": 7, "era": "明治", "t": "廃藩置県で藩をやめ、府と県を置く", "n": "中央から府知事・県令を送る", "s": "S2"},
+{"id": "iwakura", "y": 1871, "m": 11, "era": "明治", "t": "岩倉使節団が欧米に向けて出発する", "n": "条約改正の予備交渉と欧米の視察", "s": "S1"},
+{"id": "gakusei", "y": 1872, "era": "明治", "t": "学制を公布し、全国に小学校をつくる", "n": "", "s": "S2", "m": 8},
+{"id": "chohei", "y": 1873, "m": 1, "era": "明治", "t": "徴兵令を出し、満20歳の男子に兵役を課す", "n": "", "s": "S2"},
+{"id": "chiso", "y": 1873, "m": 7, "era": "明治", "t": "地租改正で、地価の3％を現金で納めさせる", "n": "国の収入を安定させる", "s": "S2"},
+{"id": "minsen", "y": 1874, "era": "明治", "t": "板垣退助らが民撰議院設立の建白書を出す", "n": "自由民権運動の始まり", "s": "S1"},
+{"id": "karafuto", "y": 1875, "m": 5, "era": "明治", "t": "樺太・千島交換条約を結ぶ", "n": "樺太はロシア領、千島列島は日本領", "s": "S2"},
+{"id": "nitcho", "y": 1876, "era": "明治", "t": "日朝修好条規を結び、朝鮮を開国させる", "n": "前年の江華島事件がきっかけ。朝鮮に不利な条約", "s": "S2"},
+{"id": "seinan", "y": 1877, "era": "明治", "t": "西郷隆盛を中心とする士族が西南戦争を起こす", "n": "最後の大きな士族の反乱。以後は言論で政府を批判", "s": "S1"},
+{"id": "ryukyu", "y": 1879, "era": "明治", "t": "琉球藩を廃止して沖縄県を置く", "n": "琉球処分", "s": "S2"},
+{"id": "kiseidomei", "y": 1880, "era": "明治", "t": "国会期成同盟が結成され、国会の開設を求める", "n": "", "s": "S1"},
+{"id": "chokuyu", "y": 1881, "era": "明治", "t": "政府が10年後に国会を開くことを約束する", "n": "国会開設の勅諭。政党が結成される", "s": "S2"},
+{"id": "naikaku", "y": 1885, "era": "明治", "t": "内閣制度ができ、伊藤博文が初代内閣総理大臣になる", "n": "", "s": "S1"},
+{"id": "kenpo", "y": 1889, "era": "明治", "t": "大日本帝国憲法が発布される", "n": "君主の権力が強いドイツ（プロイセン）の憲法を参考", "s": "S1"},
+{"id": "gikai", "y": 1890, "era": "明治", "t": "第1回帝国議会が開かれる", "n": "選挙権は直接国税15円以上を納める25歳以上の男子", "s": "S1"},
+{"id": "koko", "y": 1894, "m": 3, "era": "明治", "t": "朝鮮で甲午農民戦争が起こる", "n": "鎮圧のため清と日本が出兵", "s": "S0"},
+{"id": "ryoji", "y": 1894, "m": 7, "era": "明治", "t": "陸奥宗光がイギリスとの間で領事裁判権の撤廃に成功する", "n": "日英通商航海条約", "s": "S1"},
+{"id": "nisshin", "y": 1894, "m": 8, "era": "明治", "t": "日清戦争が始まる", "n": "", "s": "S1"},
+{"id": "shimonoseki", "y": 1895, "m": 4, "d": 17, "era": "明治", "t": "下関条約で、清が日本に遼東半島・台湾などをゆずる", "n": "賠償金の一部で八幡製鉄所", "s": "S1"},
+{"id": "sankan", "y": 1895, "m": 4, "d": 23, "era": "明治", "t": "ロシアなどの三国干渉で、遼東半島を清に返す", "n": "ロシアへの反感が高まる", "s": "S2"},
+{"id": "yawata", "y": 1901, "era": "明治", "t": "官営の八幡製鉄所が操業を始める", "n": "重工業の発展", "s": "S0"},
+{"id": "nichiei", "y": 1902, "era": "明治", "t": "日英同盟を結ぶ", "n": "ロシアの南下に共同で対抗", "s": "S1"},
+{"id": "nichiro", "y": 1904, "era": "明治", "t": "日露戦争が始まる", "n": "", "s": "S1"},
+{"id": "portsmouth", "y": 1905, "era": "明治", "t": "ポーツマス条約を結ぶが、賠償金がなく国民の不満が爆発する", "n": "日比谷焼き打ち事件", "s": "S1"},
+{"id": "mantetsu", "y": 1906, "era": "明治", "t": "南満州鉄道株式会社（満鉄）を設立する", "n": "ポーツマス条約で得た鉄道の権利", "s": "S0"},
+{"id": "heigo", "y": 1910, "era": "明治", "t": "韓国を併合し、植民地とする", "n": "朝鮮総督府を置く", "s": "S1"},
+{"id": "kanzei", "y": 1911, "m": 2, "era": "明治", "t": "小村寿太郎が関税自主権の完全回復に成功する", "n": "条約改正の完成", "s": "S1"},
+{"id": "shingai", "y": 1911, "m": 10, "era": "世界", "w": 1, "t": "中国で辛亥革命が起こる", "n": "孫文が中心。三民主義", "s": "S0"},
+{"id": "chuka", "y": 1912, "era": "世界", "w": 1, "t": "中華民国が成立する", "n": "清がほろびる", "s": "S0"},
+{"id": "ww1", "y": 1914, "era": "大正", "t": "第一次世界大戦が始まり、日本も日英同盟を理由に参戦する", "n": "アジアへの輸出が増え大戦景気に", "s": "S1"},
+{"id": "t21", "y": 1915, "era": "大正", "t": "日本が中国に二十一か条の要求を出す", "n": "山東省のドイツ権益の継承など", "s": "S1"},
+{"id": "russian", "y": 1917, "era": "世界", "w": 1, "t": "ロシア革命が起こり、社会主義の政府ができる", "n": "レーニン", "s": "S0"},
+{"id": "siberia", "y": 1918, "m": 8, "d": 2, "era": "大正", "t": "日本がシベリアに出兵する", "n": "革命の広がりを恐れた干渉", "s": "S1"},
+{"id": "komesodo", "y": 1918, "m": 8, "d": 3, "era": "大正", "t": "米の値段が急に上がり、米騒動が全国に広がる", "n": "シベリア出兵を見こした米の買いしめ", "s": "S1"},
+{"id": "hara", "y": 1918, "m": 9, "era": "大正", "t": "原敬が本格的な政党内閣をつくる", "n": "米騒動で前の内閣が退陣", "s": "S1"},
+{"id": "sanichi", "y": 1919, "m": 3, "era": "大正", "t": "朝鮮で日本からの独立を求める三・一独立運動が起こる", "n": "民族自決の考えの広まり", "s": "S1"},
+{"id": "goshi", "y": 1919, "m": 5, "era": "世界", "w": 1, "t": "中国で日本に反対する五・四運動が起こる", "n": "パリ講和会議で二十一か条の取り消しが認められなかった", "s": "S1"},
+{"id": "versailles", "y": 1919, "m": 6, "era": "世界", "w": 1, "t": "ベルサイユ条約が結ばれる", "n": "第一次世界大戦の講和条約", "s": "S0"},
+{"id": "renmei", "y": 1920, "era": "大正", "t": "国際連盟が発足し、日本が常任理事国となる", "n": "アメリカのウィルソン大統領の提案", "s": "S1"},
+{"id": "washington", "y": 1921, "era": "大正", "t": "ワシントン会議が開かれ、海軍の軍備を制限する", "n": "四か国条約で日英同盟が解消される", "s": "S1"},
+{"id": "ussr", "y": 1922, "era": "世界", "w": 1, "t": "ソビエト社会主義共和国連邦（ソ連）が成立する", "n": "", "s": "S0"},
+{"id": "kanto", "y": 1923, "era": "大正", "t": "関東大震災が起こる", "n": "", "s": "S1"},
+{"id": "futsu", "y": 1925, "era": "大正", "t": "普通選挙法と治安維持法が成立する", "n": "満25歳以上の男子に選挙権。共産主義などを取りしまる", "s": "S1"},
+{"id": "kyoko", "y": 1929, "era": "昭和", "t": "アメリカから世界恐慌が広がる", "n": "日本も昭和恐慌に", "s": "S0"},
+{"id": "manshu", "y": 1931, "m": 9, "era": "昭和", "t": "柳条湖事件をきっかけに満州事変が起こる", "n": "関東軍が満州の大部分を占領", "s": "S1"},
+{"id": "manshukoku", "y": 1932, "m": 3, "era": "昭和", "t": "満州国の建国が宣言される", "n": "", "s": "S1"},
+{"id": "goichigo", "y": 1932, "m": 5, "era": "昭和", "t": "海軍の青年将校らが犬養毅首相を暗殺する（五・一五事件）", "n": "政党内閣が終わる", "s": "S1"},
+{"id": "dattai", "y": 1933, "m": 3, "era": "昭和", "t": "日本が国際連盟に脱退を通告する", "n": "リットン調査団の報告をもとに満州国が認められなかった", "s": "S1"},
+{"id": "nazi", "y": 1933, "m": 1, "era": "世界", "w": 1, "t": "ドイツでヒトラーが首相となり、ナチスが政権をにぎる", "n": "", "s": "S0"},
+{"id": "niniroku", "y": 1936, "era": "昭和", "t": "陸軍の青年将校らが二・二六事件を起こす", "n": "軍部の発言力が強まる", "s": "S1"},
+{"id": "nicchu", "y": 1937, "era": "昭和", "t": "盧溝橋事件をきっかけに日中戦争が始まる", "n": "", "s": "S1"},
+{"id": "sodoin", "y": 1938, "era": "昭和", "t": "国家総動員法で、議会の承認なしに人や物資を動員できるようにする", "n": "", "s": "S1"},
+{"id": "ww2", "y": 1939, "era": "世界", "w": 1, "t": "ドイツがポーランドに侵攻し、第二次世界大戦が始まる", "n": "", "s": "S0"},
+{"id": "sangoku", "y": 1940, "m": 9, "era": "昭和", "t": "日独伊三国同盟を結ぶ", "n": "同じころ日本軍がフランス領インドシナ北部へ進む", "s": "S1"},
+{"id": "yokusan", "y": 1940, "m": 10, "era": "昭和", "t": "政党が解散し、大政翼賛会にまとめられる", "n": "", "s": "S1"},
+{"id": "nisso", "y": 1941, "m": 4, "era": "昭和", "t": "日ソ中立条約を結ぶ", "n": "北方の安全を確保して南へ進む", "s": "S0"},
+{"id": "taiheiyo", "y": 1941, "m": 12, "era": "昭和", "t": "ハワイの真珠湾を攻撃し、太平洋戦争が始まる", "n": "同時にマレー半島にも上陸", "s": "S1"},
+{"id": "okinawasen", "y": 1945, "m": 4, "era": "昭和", "t": "アメリカ軍が沖縄に上陸し、地上戦となる", "n": "住民を巻きこんだ激しい戦い", "s": "S1"},
+{"id": "genbaku", "y": 1945, "m": 8, "d": 6, "era": "昭和", "t": "広島に原子爆弾が投下される", "n": "8月9日には長崎に", "s": "S8"},
+{"id": "potsdam", "y": 1945, "m": 8, "d": 14, "era": "昭和", "t": "日本がポツダム宣言を受け入れて降伏する", "n": "8月15日に天皇がラジオで国民に伝える", "s": "S1"},
+{"id": "noji", "y": 1946, "m": 10, "era": "昭和", "t": "農地改革で、地主の土地を国が買い上げ小作人に安く売る", "n": "自作農が大きく増える", "s": "S0"},
+{"id": "koufu", "y": 1946, "m": 11, "era": "昭和", "t": "日本国憲法が公布される", "n": "翌年5月3日に施行", "s": "S1"},
+{"id": "prc", "y": 1949, "era": "世界", "w": 1, "t": "中華人民共和国が成立する", "n": "国民党は台湾へ", "s": "S0", "m": 10},
+{"id": "korea", "y": 1950, "era": "昭和", "t": "朝鮮戦争が始まる", "n": "日本は特需景気。警察予備隊がつくられる", "s": "S8"},
+{"id": "sanfran", "y": 1951, "era": "昭和", "t": "サンフランシスコ平和条約と日米安全保障条約を結ぶ", "n": "翌年、日本が独立を回復", "s": "S1"},
+{"id": "nisso_kyodo", "y": 1956, "m": 10, "era": "昭和", "t": "日ソ共同宣言でソ連と国交を回復する", "n": "", "s": "S1"},
+{"id": "un", "y": 1956, "m": 12, "era": "昭和", "t": "日本が国際連合に加盟する", "n": "ソ連が反対しなくなった", "s": "S1"},
+{"id": "anpo", "y": 1960, "era": "昭和", "t": "日米安全保障条約が改定され、反対運動が高まる", "n": "安保闘争", "s": "S1"},
+{"id": "olympic", "y": 1964, "era": "昭和", "t": "東京オリンピックが開かれ、東海道新幹線が開業する", "n": "高度経済成長", "s": "S9"},
+{"id": "nikkan", "y": 1965, "era": "昭和", "t": "日韓基本条約を結び、韓国と国交を正常化する", "n": "", "s": "S0"},
+{"id": "kogai", "y": 1967, "era": "昭和", "t": "公害対策基本法が制定される", "n": "四大公害病などの問題", "s": "S9"},
+{"id": "okinawa", "y": 1972, "m": 5, "era": "昭和", "t": "沖縄が日本に復帰する", "n": "アメリカ軍基地は残る", "s": "S8"},
+{"id": "nicchukyodo", "y": 1972, "m": 9, "era": "昭和", "t": "日中共同声明で中国と国交を正常化する", "n": "田中角栄首相", "s": "S6"},
+{"id": "oil", "y": 1973, "era": "昭和", "t": "石油危機（オイル・ショック）が起こる", "n": "第四次中東戦争がきっかけ。高度経済成長が終わる", "s": "S9"},
+{"id": "nicchuheiwa", "y": 1978, "era": "昭和", "t": "日中平和友好条約を結ぶ", "n": "", "s": "S6"},
+{"id": "berlin", "y": 1989, "era": "世界", "w": 1, "t": "ベルリンの壁が崩壊する", "n": "同じ年にマルタ会談で冷戦の終結を宣言", "s": "S0", "m": 11},
+{"id": "doitsu", "y": 1990, "era": "世界", "w": 1, "t": "東西ドイツが統一される", "n": "", "s": "S0"},
+{"id": "soren", "y": 1991, "era": "世界", "w": 1, "t": "ソ連が解体する", "n": "", "s": "S0"},
+{"id": "pko", "y": 1992, "era": "平成", "t": "PKO協力法が成立し、自衛隊がカンボジアに派遣される", "n": "", "s": "S0"},
+{"id": "crusade", "y": 1096, "era": "世界", "w": 1, "t": "十字軍の遠征が始まる", "n": "聖地エルサレムの奪回をめざす", "s": "S0"},
+{"id": "genghis", "y": 1206, "era": "世界", "w": 1, "t": "チンギス・ハンがモンゴル民族を統一する", "n": "", "s": "S0"},
+{"id": "columbus", "y": 1492, "era": "世界", "w": 1, "t": "コロンブスが西インド諸島に到達する", "n": "スペインの援助", "s": "S0"},
+{"id": "luther", "y": 1517, "era": "世界", "w": 1, "t": "ドイツでルターが宗教改革を始める", "n": "免罪符の販売を批判", "s": "S0"},
+{"id": "magellan", "y": 1522, "era": "世界", "w": 1, "t": "マゼランの船隊が世界一周を果たす", "n": "マゼラン本人は途中で死亡", "s": "S0"},
+{"id": "meiyo", "y": 1688, "era": "世界", "w": 1, "t": "イギリスで名誉革命が起こる", "n": "翌年、権利章典", "s": "S11"},
+{"id": "dokuritsu", "y": 1776, "era": "世界", "w": 1, "t": "アメリカが独立宣言を発表する", "n": "", "s": "S11"},
+{"id": "france", "y": 1789, "era": "世界", "w": 1, "t": "フランス革命が始まり、人権宣言が出される", "n": "", "s": "S11"},
+{"id": "napoleon", "y": 1804, "era": "世界", "w": 1, "t": "ナポレオンが皇帝になる", "n": "", "s": "S11"},
+{"id": "ahen", "y": 1840, "era": "世界", "w": 1, "t": "イギリスと清の間でアヘン戦争が起こる", "n": "清が敗れ、1842年に南京条約", "s": "S0"},
+{"id": "taihei", "y": 1851, "era": "世界", "w": 1, "t": "清で太平天国の乱が起こる", "n": "", "s": "S0"},
+{"id": "sepoy", "y": 1857, "era": "世界", "w": 1, "t": "インド大反乱が起こる", "n": "イギリスがインドを直接支配へ", "s": "S0"},
+{"id": "nanboku_us", "y": 1861, "era": "世界", "w": 1, "t": "アメリカで南北戦争が起こる", "n": "アメリカのアジア進出が一時止まる", "s": "S0"},
+{"id": "germany", "y": 1871, "m": 1, "era": "世界", "w": 1, "t": "ドイツ帝国が成立する", "n": "ビスマルク", "s": "S0"},
+{"id": "pilgrim", "y": 1620, "era": "世界", "w": 1, "t": "ピューリタンの一団がメイフラワー号で北アメリカに移住する", "n": "国王が国教会を強制し、信仰の自由を求めて移住した（ピルグリム・ファーザーズ）", "s": "S11"},
+{"id": "puritan", "y": 1642, "era": "世界", "w": 1, "t": "イギリスでピューリタン革命が始まる", "n": "議会派が国王と戦い、1649年に国王を処刑して共和政に", "s": "S11"},
+{"id": "kenri", "y": 1689, "era": "世界", "w": 1, "t": "イギリスで権利章典が出される", "n": "国王も議会の決めた法に従う。立憲君主制", "s": "S11"},
+{"id": "dokuritsu_war", "y": 1775, "era": "世界", "w": 1, "t": "北アメリカの13植民地がイギリスと独立戦争を始める", "n": "「代表なくして課税なし」", "s": "S11"},
+{"id": "shoki", "y": 720, "era": "奈良", "t": "『日本書紀』がまとめられる", "n": "『古事記』の8年後。国の正式な歴史書", "s": "S0"},
+{"id": "kokubunji", "y": 741, "era": "奈良", "t": "聖武天皇が国ごとに国分寺・国分尼寺を建てるよう命じる", "n": "仏教の力で国を守ろうとした", "s": "S0"},
+{"id": "ganjin", "y": 753, "era": "奈良", "t": "何度も失敗しながら、唐の僧・鑑真が来日する", "n": "唐招提寺を開く。正しい仏教の戒律を伝えた", "s": "S0"},
+{"id": "saicho", "y": 804, "era": "平安", "t": "最澄と空海が遣唐使とともに唐に渡る", "n": "帰国後、最澄は天台宗、空海は真言宗を広める", "s": "S0"},
+{"id": "sumitomo", "y": 939, "era": "平安", "t": "藤原純友が瀬戸内海で反乱を起こす", "n": "平将門の乱と同じころ。地方の武士の力が強まる", "s": "S0"},
+{"id": "magna", "y": 1215, "era": "世界", "w": 1, "t": "イギリスでマグナ・カルタ（大憲章）が出される", "n": "貴族が国王の権力を制限", "s": "S0"},
+{"id": "kublai", "y": 1271, "era": "世界", "w": 1, "t": "フビライ・ハンが国号を元とする", "n": "チンギス・ハンの孫。このあと日本に服属を求める", "s": "S0"},
+{"id": "ginkaku", "y": 1489, "era": "室町", "t": "足利義政が京都の東山に銀閣を建てる", "n": "東山文化。書院造", "s": "S0"},
+{"id": "gama", "y": 1498, "era": "世界", "w": 1, "t": "バスコ・ダ・ガマがアフリカ南端を回ってインドに着く", "n": "ポルトガルのアジア進出", "s": "S0"},
+{"id": "azuchi", "y": 1576, "era": "安土桃山", "t": "織田信長が安土城を築き始める", "n": "城下で楽市・楽座", "s": "S0"},
+{"id": "osaka_natsu", "y": 1615, "m": 5, "era": "江戸", "t": "大阪夏の陣で豊臣氏がほろびる", "n": "同じ年に武家諸法度", "s": "S0"},
+{"id": "meireki", "y": 1657, "era": "江戸", "t": "明暦の大火で江戸の大部分が焼ける", "n": "復興費で幕府の財政が苦しくなる", "s": "S0"},
+{"id": "tsunayoshi", "y": 1680, "era": "江戸", "t": "徳川綱吉が5代将軍となる", "n": "学問をすすめ、生類憐みの令を出す", "s": "S0"},
+{"id": "hakuseki", "y": 1709, "era": "江戸", "t": "新井白石が政治にかかわり、正徳の治を始める", "n": "貨幣の質をもどし、長崎貿易を制限", "s": "S0"},
+{"id": "tenmei", "y": 1782, "era": "江戸", "t": "天明のききんが始まる", "n": "浅間山の噴火も重なる。百姓一揆・打ちこわしが多発", "s": "S0"},
+{"id": "ino", "y": 1800, "era": "江戸", "t": "伊能忠敬が蝦夷地の測量を始める", "n": "正確な日本地図をつくる", "s": "S0"},
+{"id": "phaeton", "y": 1808, "era": "江戸", "t": "イギリス船フェートン号が長崎に侵入する", "n": "外国船への警戒が強まる", "s": "S0"},
+{"id": "bansha", "y": 1839, "era": "江戸", "t": "幕府の外国船への対応を批判した渡辺崋山・高野長英が処罰される", "n": "蛮社の獄", "s": "S0"},
+{"id": "nankin", "y": 1842, "m": 8, "era": "世界", "w": 1, "t": "清がイギリスと南京条約を結ぶ", "n": "香港をゆずり、5港を開く", "s": "S0", "d": 29},
+{"id": "shinsui", "y": 1842, "m": 8, "era": "江戸", "t": "幕府が異国船打払令をゆるめ、外国船に燃料や水を与える方針にする", "n": "天保の薪水給与令（天保13年7月）", "s": "S0", "d": 28},
+{"id": "lincoln", "y": 1863, "m": 1, "era": "世界", "w": 1, "t": "リンカン大統領が奴隷解放宣言を出す", "n": "南北戦争中", "s": "S0"},
+{"id": "namamugi", "y": 1862, "era": "江戸", "t": "薩摩藩の行列を横切ったイギリス人が殺される（生麦事件）", "n": "翌年の薩英戦争につながる", "s": "S0"},
+{"id": "satsuei", "y": 1863, "m": 7, "era": "江戸", "t": "薩摩藩とイギリスの間で薩英戦争が起こる", "n": "薩摩藩も攘夷の難しさを知る", "s": "S0"},
+{"id": "oseifukko", "y": 1867, "m": 12, "era": "江戸", "t": "王政復古の大号令が出される", "n": "天皇中心の政治にもどすことを宣言", "s": "S1"},
+{"id": "tomioka", "y": 1872, "m": 10, "era": "明治", "t": "群馬県に官営の富岡製糸場が開業する", "n": "殖産興業。フランスの技術", "s": "S0"},
+{"id": "tetsudo", "y": 1872, "m": 9, "era": "明治", "t": "新橋・横浜間に鉄道が開通する", "n": "文明開化", "s": "S0"},
+{"id": "seikan", "y": 1873, "m": 10, "era": "明治", "t": "征韓論をめぐって政府が分裂し、西郷隆盛・板垣退助らが政府を去る", "n": "岩倉使節団の帰国後", "s": "S1"},
+{"id": "kanghwa", "y": 1875, "m": 9, "era": "明治", "t": "江華島事件が起こる", "n": "翌年の日朝修好条規のきっかけ", "s": "S0"},
+{"id": "jiyuto", "y": 1881, "m": 10, "era": "明治", "t": "板垣退助が自由党をつくる", "n": "国会開設の勅諭のあと", "s": "S0"},
+{"id": "kaishinto", "y": 1882, "era": "明治", "t": "大隈重信が立憲改進党をつくる", "n": "イギリス流の議会政治をめざす", "s": "S0"},
+{"id": "chichibu", "y": 1884, "era": "明治", "t": "埼玉県で、借金に苦しむ農民らが秩父事件を起こす", "n": "自由民権運動の激化事件", "s": "S0"},
+{"id": "chokugo", "y": 1890, "m": 10, "era": "明治", "t": "教育勅語が出される", "n": "忠君愛国の道徳を教育の柱に", "s": "S0"},
+{"id": "ashio", "y": 1891, "era": "明治", "t": "田中正造が帝国議会で足尾銅山の鉱毒問題を取り上げる", "n": "日本の公害問題の原点", "s": "S0"},
+{"id": "giwadan", "y": 1900, "era": "世界", "w": 1, "t": "清で義和団事件が起こり、日本など8か国が出兵する", "n": "ロシアは鎮圧後も満州に軍をとどめた", "s": "S0"},
+{"id": "seito", "y": 1911, "m": 9, "era": "明治", "t": "平塚らいてうらが青鞜社をつくる", "n": "女性の解放を訴える", "s": "S0"},
+{"id": "taisho_seihen", "y": 1913, "era": "大正", "t": "護憲運動が高まり、桂太郎内閣がたおれる（大正政変）", "n": "民衆の力で内閣がたおれた", "s": "S0"},
+{"id": "suiheisha", "y": 1922, "m": 3, "era": "大正", "t": "部落差別からの解放をめざし全国水平社がつくられる", "n": "", "s": "S0"},
+{"id": "radio", "y": 1925, "m": 3, "era": "大正", "t": "ラジオ放送が始まる", "n": "大衆文化の広がり", "s": "S0"},
+{"id": "kinyu", "y": 1927, "era": "昭和", "t": "銀行の休業が相次ぐ金融恐慌が起こる", "n": "世界恐慌の前", "s": "S0"},
+{"id": "newdeal", "y": 1933, "m": 3, "era": "世界", "w": 1, "t": "アメリカでローズベルト大統領がニューディール政策を始める", "n": "公共事業で失業者を救う", "s": "S0"},
+{"id": "midway", "y": 1942, "m": 6, "era": "昭和", "t": "ミッドウェー海戦で日本が大敗する", "n": "戦局の転換点", "s": "S1"},
+{"id": "sokai", "y": 1944, "m": 8, "era": "昭和", "t": "都市の小学生の集団疎開（学童疎開）が始まる", "n": "空襲が激しくなる", "s": "S0"},
+{"id": "nagasaki", "y": 1945, "m": 8, "d": 9, "era": "昭和", "t": "長崎に原子爆弾が投下される", "n": "前日にソ連が日本に宣戦", "s": "S1"},
+{"id": "sorensan", "y": 1945, "m": 8, "d": 8, "era": "昭和", "t": "ソ連が日ソ中立条約を破って日本に宣戦する", "n": "満州・樺太・千島に侵攻", "s": "S1"},
+{"id": "kokuren", "y": 1945, "m": 10, "era": "世界", "w": 1, "t": "国際連合が発足する", "n": "本部はニューヨーク", "s": "S0"},
+{"id": "jieitai", "y": 1954, "era": "昭和", "t": "自衛隊がつくられる", "n": "警察予備隊→保安隊→自衛隊", "s": "S1", "m": 7},
+{"id": "aa", "y": 1955, "m": 4, "era": "世界", "w": 1, "t": "アジア・アフリカ会議が開かれる", "n": "インドネシアのバンドン。平和十原則", "s": "S0"},
+{"id": "system55", "y": 1955, "m": 11, "era": "昭和", "t": "自由民主党が結成され、55年体制が始まる", "n": "自民党政権が38年続く", "s": "S1"},
+{"id": "bikini", "y": 1954, "m": 3, "era": "昭和", "t": "第五福竜丸がアメリカの水爆実験で被ばくする", "n": "原水爆禁止運動が広がる", "s": "S1"},
+{"id": "cuba", "y": 1962, "era": "世界", "w": 1, "t": "キューバ危機が起こる", "n": "米ソの核戦争の危機", "s": "S0"},
+{"id": "banpaku", "y": 1970, "era": "昭和", "t": "大阪で日本万国博覧会が開かれる", "n": "", "s": "S0"},
+{"id": "kankyocho", "y": 1971, "era": "昭和", "t": "環境庁がつくられる", "n": "公害対策基本法の後", "s": "S0"},
+{"id": "malta", "y": 1989, "m": 12, "era": "世界", "w": 1, "t": "マルタ会談で米ソの首脳が冷戦の終結を宣言する", "n": "ベルリンの壁崩壊の翌月", "s": "S0"},
+{"id": "eu", "y": 1993, "era": "世界", "w": 1, "t": "ヨーロッパ連合（EU）が発足する", "n": "", "s": "S0"},
+{"id": "kyotogi", "y": 1997, "era": "平成", "t": "地球温暖化防止京都会議で京都議定書が採択される", "n": "温室効果ガスの削減目標", "s": "S0"},
+{"id": "tero", "y": 2001, "era": "世界", "w": 1, "t": "アメリカで同時多発テロが起こる", "n": "", "s": "S0"},
+{"id": "higashi", "y": 2011, "era": "平成", "t": "東日本大震災が起こる", "n": "福島第一原子力発電所の事故", "s": "S0"},
+{"id": "hanshin", "y": 1995, "era": "平成", "t": "阪神・淡路大震災が起こる", "n": "ボランティア活動が広がる", "s": "S0"},
+{"id": "suez", "y": 1869, "era": "世界", "w": 1, "t": "スエズ運河が開通する", "n": "ヨーロッパとアジアが近くなる", "s": "S0"},
+{"id": "nato", "y": 1949, "m": 4, "era": "世界", "w": 1, "t": "アメリカと西ヨーロッパ諸国が北大西洋条約機構（NATO）をつくる", "n": "冷戦の対立", "s": "S0"},
+{"id": "atlantic", "y": 1941, "m": 8, "era": "世界", "w": 1, "t": "アメリカとイギリスが大西洋憲章を発表する", "n": "戦後の国際組織の考えのもと", "s": "S0"},
+{"id": "zaibatsu", "y": 1945, "m": 11, "era": "昭和", "t": "GHQの指令で財閥の解体が始まる", "n": "経済の民主化", "s": "S0"},
+{"id": "ikeda", "y": 1960, "m": 12, "era": "昭和", "t": "池田勇人内閣が所得倍増計画を打ち出す", "n": "高度経済成長", "s": "S1"},
+{"id": "ryukyu_sho", "y": 1429, "era": "室町", "t": "尚氏が沖縄島を統一し、琉球王国を建てる", "n": "中継貿易で栄える", "s": "S0"},
+{"id": "ainu_shakushain", "y": 1669, "era": "江戸", "t": "アイヌの人々がシャクシャインを中心に松前藩と戦う", "n": "松前藩の不公平な取り引きに反発", "s": "S0"},
+{"id": "tsushinshi", "y": 1607, "era": "江戸", "t": "朝鮮から江戸幕府に初めて使節が来る", "n": "のちの朝鮮通信使につながる。対馬藩の仲立ち", "s": "S0"}
+]
+</script>
+
+<!-- ===== 入試型の問題データ =====
+  lv: 1〜4  type: 因果 / 年代  theme: テーマ  items: 出来事のid（言いかえるときは {"e":"id","t":"文"}）
+  steps: 解説（出来事の数−1 個なら、出来事の間に矢印でつないで表示。ちがう数なら箇条書き）
+  more: もっと知ろう  ref: 入試での出方  why: 理由を選ぶ追加問題（ans は正解の番号、0から） -->
+<script type="application/json" id="questions">
+[
+{"id": "q01", "lv": 1, "type": "因果", "theme": "律令国家ができるまで", "items": ["taika", "hakuson", "taiho"], "steps": ["大化の改新で天皇中心の国づくりを始めた中大兄皇子が、友好国の百済を助けるため朝鮮半島に出兵した。", "白村江で大敗し、唐・新羅に攻められる不安から、国の守りと制度づくりを急いだ。その到達点が大宝律令。"], "more": "白村江の敗戦のあと、九州北部に防人を置き、大宰府の守りとして水城や山城を築いた。", "ref": "熊本県の入試に、大化の改新・防人・坂上田村麻呂を並べる問題", "why": {"ask": "白村江の戦いのあと、九州の守りのために置かれたものは？", "opts": ["防人", "六波羅探題", "鎮守府の征夷大将軍"], "ans": 0, "exp": "防人は東国の兵士を九州に送って守らせたもの。六波羅探題は承久の乱のあと京都に置かれた。"}},
+{"id": "q02", "lv": 1, "type": "因果", "theme": "武士が政治の中心へ", "items": ["hogen", "kiyomori", "dannoura"], "steps": ["天皇と上皇の争いを武士の力で決着させたことで、武士の存在感が一気に高まった。", "権力をにぎった平氏への反発が強まり、各地で源氏が兵を挙げ、壇ノ浦で平氏はほろんだ。"], "more": "保元の乱（1156）と平治の乱（1159）の2つの戦いに勝ち残ったのが平清盛。", "ref": "神奈川県向けの対策記事でよく取り上げられる「原因→結果」の組み合わせ"},
+{"id": "q03", "lv": 1, "type": "因果", "theme": "鎌倉幕府がおとろえる流れ", "items": ["bunei", "tokusei", "kamakura_end"], "steps": ["元寇は国内を守る戦いで、新しい土地が手に入らず、御家人は十分な恩賞をもらえなかった。", "徳政令でも御家人の生活は立て直せず、幕府への不満が高まり、後醍醐天皇の呼びかけで幕府はほろんだ。"], "more": "御恩と奉公の関係は「土地」でつながっていた。恩賞の土地がないと関係がくずれる。", "ref": "三重県・茨城県の入試に、元寇・承久の乱・建武の新政・応仁の乱を並べる問題", "why": {"ask": "元寇のあと、御家人の不満が高まった一番の理由は？", "opts": ["戦っても新しい領地が手に入らず、恩賞が少なかった", "幕府が御成敗式目を廃止した", "元に敗れて領地をうばわれた"], "ans": 0, "exp": "元寇は防衛戦。勝っても得た土地がないので、幕府は御家人に十分な恩賞を与えられなかった。"}},
+{"id": "q04", "lv": 1, "type": "因果", "theme": "鉄砲が戦い方を変える", "items": ["teppo", "nagashino", "katanagari"], "steps": ["種子島に伝わった鉄砲は、堺や国友で大量につくられるようになった。", "鉄砲を大量に使った信長の勢力が統一を進め、そのあとをついだ秀吉は、一揆を防ぐため農民から武器を取り上げた。"], "more": "刀狩と太閤検地によって、武士と農民の身分がはっきり分かれた（兵農分離）。", "ref": "神奈川県向けの対策記事の「原因→結果」問題と同じ流れ"},
+{"id": "q05", "lv": 1, "type": "因果", "theme": "キリスト教と「鎖国」", "items": ["xavier", "shimabara", "portugal"], "steps": ["ザビエルの布教でキリシタンが増えたが、江戸幕府は信者の団結をおそれて禁教を進めた。", "キリシタンが多い島原・天草の一揆をきっかけに、幕府は布教と結びつくポルトガル船を来させなくした。"], "more": "布教をしないオランダとは、長崎の出島で貿易を続けた。", "ref": "群馬県の入試に、宗教改革・ザビエル・禁教・島原・天草一揆を並べる問題"},
+{"id": "q06", "lv": 1, "type": "因果", "theme": "開国から幕府の動揺へ", "items": ["perry", "tsusho", "sakuradamon"], "steps": ["ペリーの来航で開国をせまられ、翌年の和親条約に続いて、貿易を始める通商条約を結んだ。", "朝廷の許しを得ずに条約を結んだ井伊直弼は、反対派を処罰したため（安政の大獄）、反発を受けて暗殺された。"], "more": "開国後は輸出の増加で生糸などが品不足になり、物価が上がった。", "ref": "新潟県の入試に、桜田門外の変・薩長同盟・廃藩置県・地租改正を並べる問題"},
+{"id": "q07", "lv": 1, "type": "因果", "theme": "中央集権の国づくり", "items": ["taisei", "hanseki", "haihan"], "steps": ["政権を返された朝廷のもとで新政府ができ、まず大名に土地と人民を天皇へ返させた。", "版籍奉還のあとも元の藩主が政治をしていたので、藩そのものをやめて府県を置き、中央から役人を送った。"], "more": "廃藩置県で、全国を政府が直接おさめる中央集権のしくみができた。", "ref": "新潟県の入試に似た組み合わせ（桜田門外の変→薩長同盟→廃藩置県→地租改正）"},
+{"id": "q08", "lv": 1, "type": "因果", "theme": "自由民権運動から憲法へ", "items": ["minsen", "chokuyu", "kenpo"], "steps": ["国民が選んだ議員による議会を求める建白書から、自由民権運動が全国に広がった。", "運動の高まりを受けて政府は国会を開くことを約束し、伊藤博文らがヨーロッパで調べた憲法を発布した。"], "more": "西南戦争（1877）のあと、政府への批判は武力から言論へと移った。", "ref": "鹿児島県の入試に、自由民権運動・大日本帝国憲法・関税自主権の回復・米騒動・普通選挙法を並べる問題"},
+{"id": "q09", "lv": 1, "type": "因果", "theme": "大戦景気から普通選挙へ", "items": ["ww1", "komesodo", "futsu"], "steps": ["大戦中は輸出がのびて好景気になったが、物価も上がり、米の買いしめで米価が急上昇して米騒動が起きた。", "米騒動のあと政党内閣ができ、選挙権の拡大を求める運動が高まって、普通選挙法が成立した。"], "more": "普通選挙法と同じ年に、共産主義などを取りしまる治安維持法もできた。", "ref": "埼玉県の入試に、日露戦争・米騒動・国際連盟・世界恐慌を並べる問題"},
+{"id": "q10", "lv": 1, "type": "因果", "theme": "戦争への道", "items": ["kyoko", "manshu", "dattai"], "steps": ["世界恐慌で日本の不景気も深刻になり、軍部は満州を手に入れて行きづまりを打開しようとした。", "国際連盟は満州国を認めず、日本は連盟を脱退して国際的に孤立した。"], "more": "国際連盟はリットン調査団を送り、その報告をもとに判断した。", "ref": "神奈川県向けの対策記事の「原因→結果」問題と同じ流れ"},
+{"id": "q11", "lv": 1, "type": "年代", "theme": "中国の歴史書に出てくる日本", "items": ["kinin", "himiko", "bu"], "steps": ["見分け方：中国の王朝の順番で考える。漢（後漢）→魏→南朝の宋。", "金印は1世紀、卑弥呼は3世紀、倭王武は5世紀。"], "more": "中国の王朝の順（漢→三国→南北朝→隋→唐…）を覚えると、古代の日本の出来事を並べやすい。", "ref": "埼玉県の入試に、金印・遣唐使・勘合貿易・清の船の長崎入港を並べる問題"},
+{"id": "q12", "lv": 1, "type": "年代", "theme": "都の移り変わり", "items": ["heijo", "heian", "yoritomo"], "steps": ["見分け方：奈良の平城京（奈良時代）のあとに京都の平安京（平安時代）。", "武士の政権の鎌倉幕府は、平安時代の終わりの源平の争いのあと。"], "more": "平城京のあと、聖武天皇はいくつかの都を移り住んだ時期もある。", "ref": "三重県の年表で年を照合"},
+{"id": "q13", "lv": 2, "type": "因果", "theme": "摂関政治から平氏の政権へ", "items": ["michinaga", "insei", "hogen", "kiyomori"], "steps": ["天皇の外戚として権力をふるった藤原氏も、天皇家とのつながりが弱まると力を失い、上皇が院政を始めた。", "院政のもとで天皇と上皇が対立し、その争いを武士の力で解決したのが保元の乱。", "保元・平治の乱に勝ち残った平清盛が、武士で初めて太政大臣になった。"], "more": "院政を始めた白河上皇は「賀茂川の水、すごろくのさい、山法師だけは思い通りにならない」と言ったと伝わる。", "ref": "群馬県の入試に、藤原道長・源頼朝・足利義満・織田信長・徳川吉宗を人物で並べる問題"},
+{"id": "q14", "lv": 2, "type": "因果", "theme": "鎌倉幕府の発展", "items": ["yoritomo", "jokyu", "goseibai", "bunei"], "steps": ["頼朝の死後、北条氏が執権として幕府の実権をにぎり、朝廷の力を取りもどそうとした後鳥羽上皇が兵を挙げた。", "承久の乱に勝って幕府の支配が西日本にも広がり、各地の争いを公平に裁く基準として御成敗式目がつくられた。", "執権政治が続く中、元の皇帝フビライが従うように求め、北条時宗が断ったことで元軍が攻めてきた。"], "more": "承久の乱のあと、京都に六波羅探題を置いて朝廷を監視した。", "ref": "三重県の入試に、承久の乱・元軍の襲来・建武の新政・応仁の乱を並べる問題", "why": {"ask": "御成敗式目が承久の乱より後でないとおかしい理由は？", "opts": ["乱のあと幕府の支配が西日本に広がり、公平な裁判の基準が必要になったから", "元寇の恩賞を決めるための法だったから", "朝廷が幕府に命じてつくらせたから"], "ans": 0, "exp": "承久の乱で朝廷側の領地に新しく地頭が置かれ、土地をめぐる争いが増えた。その裁判の基準が御成敗式目。"}},
+{"id": "q15", "lv": 2, "type": "年代", "theme": "鎌倉〜室町の争い", "items": ["jokyu", "bunei", "kenmu", "onin"], "steps": ["見分け方：承久の乱は鎌倉幕府の前半（執権政治の確立）。", "元寇は鎌倉幕府の後半。この負担が幕府滅亡につながる。", "建武の新政は鎌倉幕府がほろびた直後。応仁の乱は室町幕府の後半で、戦国時代の入口。"], "more": "応仁の乱の始まり（1467）からおよそ100年間を戦国時代と呼ぶ。", "ref": "三重県の入試に同じ組み合わせ。茨城県にも、応仁の乱・元寇・承久の乱・南北朝の争乱を並べる問題"},
+{"id": "q16", "lv": 2, "type": "年代", "theme": "中世の法と社会", "items": ["goseibai", "kenmu", "shocho", "honnoji"], "steps": ["見分け方：御成敗式目は鎌倉時代の執権・北条泰時。", "建武の新政は鎌倉幕府のあと。正長の土一揆は室町幕府のもとで、村の自治（惣）が育ったころ。", "本能寺の変は戦国時代の終わりごろ、織田信長の時代。"], "more": "正長の土一揆は「日本で初めての土民の蜂起」と当時の記録に書かれた。", "ref": "茨城県の入試に同じ組み合わせ"},
+{"id": "q17", "lv": 2, "type": "因果", "theme": "信長の天下統一事業", "items": ["okehazama", "muromachi_end", "nagashino", "honnoji"], "steps": ["桶狭間で今川義元を破って勢力をのばした信長は、足利義昭を立てて京都に入ったが、やがて対立して義昭を追放した。", "室町幕府をほろぼした信長は、鉄砲を活用して長篠で武田氏を破った。", "統一を目前にした信長は、家臣の明智光秀にせめられ本能寺で自害した。"], "more": "信長は安土城の城下で楽市・楽座を行い、商工業をさかんにした。", "ref": "信長の事業は多くの県で「人物と政策」を結びつける形で出る"},
+{"id": "q18", "lv": 3, "type": "年代", "theme": "秀吉の政策（近い年）", "items": ["bateren", "katanagari", "unify", "bunroku"], "steps": ["見分け方：バテレン追放令は九州を平定した直後。", "刀狩令は追放令の翌年。農民の一揆を防ぎ、検地とあわせて兵農分離を進めた。", "北条氏を倒して全国統一を果たしたあと、明の征服をめざして朝鮮に出兵した。"], "more": "1587年→1588年→1590年→1592年。秀吉の後半の政策は1年きざみで並ぶので、入試では差がつきやすい。", "ref": "新潟県・山形県の入試に、秀吉を含む人物や政策を並べる問題"},
+{"id": "q19", "lv": 3, "type": "年代", "theme": "江戸の政治改革（内容で見分ける）", "items": [{"e": "kyoho", "t": "裁判の基準となる法をつくり、庶民の意見を聞くために目安箱を置く"}, {"e": "tanuma", "t": "商人の同業組合を認めて税をとり、長崎貿易で銅や海産物の輸出を増やす"}, {"e": "kansei", "t": "江戸に出てきた農民を村に帰し、旗本・御家人の借金を帳消しにする"}, {"e": "tenpo", "t": "物価を下げるため商人の同業組合を解散させ、ぜいたくを禁止する"}], "steps": ["見分け方：目安箱と公事方御定書は8代将軍・徳川吉宗の享保の改革。", "吉宗のあと、商業を重んじたのが田沼意次。株仲間をむしろ奨励した。", "田沼のわいろ政治を批判して、松平定信が寛政の改革で農村の立て直しと倹約を進めた。天保の改革で水野忠邦は株仲間を解散させた。"], "more": "「株仲間」は田沼が奨励→水野が解散。同じ言葉が反対の向きで出てくるのがひっかけポイント。", "ref": "全国の公立高校入試を分析した問題集で、改革の内容を並べる形がくり返し出ている", "why": {"ask": "「株仲間の解散」が田沼意次の政治より後だとわかる理由は？", "opts": ["田沼が株仲間を奨励し、のちの天保の改革で物価高の原因とみて解散させたから", "株仲間は明治時代にできたから", "田沼が株仲間を解散させ、水野が復活させたから"], "ans": 0, "exp": "田沼は株仲間から税をとるため奨励した。水野忠邦は、株仲間が値段をつり上げているとみて解散させた。"}},
+{"id": "q20", "lv": 3, "type": "因果", "theme": "「鎖国」の完成（近い年）", "items": ["sankin", "shimabara", "portugal", "dejima"], "steps": ["家光のころ大名の統制は参勤交代の制度化で強まり、キリスト教の取りしまりも厳しくなっていた。", "重い年貢と禁教に反発した島原・天草一揆のあと、幕府はポルトガル船の来航を禁止した。", "最後に平戸のオランダ商館を長崎の出島に移し、貿易を幕府の管理下に置いた。"], "more": "1635→1637→1639→1641と2年おき。「一揆が先、ポルトガル船禁止が後」は因果で決まる。", "ref": "沖縄県の入試に、正倉院・勘合貿易・ザビエル・出島を並べる問題"},
+{"id": "q21", "lv": 2, "type": "因果", "theme": "外国船の接近と開国", "items": ["laxman", "ikokusen", "ahen", "perry"], "steps": ["ロシアをはじめ外国船が日本の近くに現れるようになり、幕府は外国船を砲撃して追い払う方針をとった。", "ところが清がアヘン戦争でイギリスに敗れたことを知り、幕府はおどろいて打ち払いをやめ、燃料や水を与える方針に変えた。", "その後、アメリカのペリーが来航して開国を求めた。"], "more": "打払令をゆるめた方針を天保の薪水給与令（1842年）という。", "ref": "アジアの出来事と日本の対応を組み合わせる形は、群馬県・福島県などで見られる", "why": {"ask": "幕府が異国船打払令をゆるめたきっかけは？", "opts": ["アヘン戦争で清がイギリスに敗れたこと", "ペリーが来航したこと", "島原・天草一揆が起きたこと"], "ans": 0, "exp": "大国の清が負けたことで、外国と戦うのは危険だと考えた。ペリー来航はさらにその後。"}},
+{"id": "q22", "lv": 3, "type": "因果", "theme": "攘夷から倒幕へ", "items": ["choshu", "shimonoseki_bombard", "satcho", "taisei"], "steps": ["長州藩は攘夷を実行して外国船を砲撃したが、翌年4か国の艦隊に反撃されて下関砲台を占領された。", "攘夷が無理だと知った長州藩は倒幕に方針を変え、同じく攘夷をあきらめた薩摩藩と同盟した。", "倒幕の動きが強まる中、徳川慶喜は政権を朝廷に返して、新しい政治の中で主導権を保とうとした。"], "more": "薩摩藩も生麦事件をきっかけにした薩英戦争（1863年）で、攘夷の難しさを知った。", "ref": "全国の入試問題集で、四国艦隊下関砲撃・大政奉還・長州藩の外国船砲撃・薩長同盟を並べる形として出ている"},
+{"id": "q23", "lv": 2, "type": "因果", "theme": "幕末から明治の改革へ", "items": ["sakuradamon", "satcho", "haihan", "chiso"], "steps": ["大老が暗殺されて幕府の権威が大きく下がり、倒幕をめざす勢力が手を結んだ。", "倒幕のあとにできた新政府は、藩をやめて全国を直接おさめる体制をつくった。", "中央集権の体制のもとで、税を米から現金に変え、国の収入を安定させた。"], "more": "地租は地価の3％。農民の負担は江戸時代とほとんど変わらず、各地で一揆が起き、1877年に2.5％に下げられた。", "ref": "新潟県の入試に同じ組み合わせ"},
+{"id": "q24", "lv": 3, "type": "因果", "theme": "国会ができるまで（5つ）", "items": ["kiseidomei", "chokuyu", "naikaku", "kenpo", "gikai"], "steps": ["全国の民権派が集まって国会の開設を求める署名を集めた。", "政府は10年後に国会を開くと約束し、準備を始めた。", "伊藤博文はヨーロッパで憲法を調べて帰国し、まず内閣制度をつくって初代総理大臣になった。", "内閣のもとで憲法の草案がまとめられ、発布された。", "憲法にもとづいて選挙が行われ、翌年、帝国議会が開かれた。"], "more": "第1回の選挙で投票できたのは、国民の約1.1％にすぎなかった。", "ref": "国会期成同盟・内閣制度・憲法発布・第1回選挙を並べる形は、高校入試の整序問題として定番"},
+{"id": "q25", "lv": 2, "type": "因果", "theme": "条約改正への道", "items": ["iwakura", "ryoji", "nichiro", "kanzei"], "steps": ["岩倉使節団は条約改正の交渉をしたが相手にされず、まず国内の法や制度を整える必要を知った。", "憲法や議会を整えた日本は、ロシアの南下を警戒するイギリスと交渉し、日清戦争の直前に領事裁判権をなくすことに成功した。", "日露戦争に勝って国際的な地位が上がり、ついに関税自主権も回復した。"], "more": "領事裁判権の撤廃は陸奥宗光、関税自主権の回復は小村寿太郎。", "ref": "鹿児島県・京都府の入試で、関税自主権の完全回復を他の出来事と並べる問題"},
+{"id": "q26", "lv": 3, "type": "因果", "theme": "日清・日露戦争と大陸進出", "items": ["koko", "shimonoseki", "portsmouth", "mantetsu"], "steps": ["朝鮮の農民の反乱をしずめるため清と日本が出兵し、日清戦争になった。勝った日本は下関条約を結んだ。", "その後、朝鮮や満州をめぐってロシアと対立し、日露戦争のあとポーツマス条約を結んだ。", "ポーツマス条約で得た南満州の鉄道の権利をもとに、満鉄をつくって満州に進出した。"], "more": "同じ組み合わせが出た2022年度の埼玉県入試では、正答率が28.9%だったと紹介されている。", "ref": "埼玉県2022年度入試に同じ組み合わせ（下関条約・甲午農民戦争・ポーツマス条約・満鉄の設立）", "why": {"ask": "満鉄の設立がポーツマス条約より後だとわかる理由は？", "opts": ["ポーツマス条約でロシアから南満州の鉄道の権利をゆずり受けたから", "下関条約で清から鉄道をもらったから", "満州事変で鉄道を手に入れたから"], "ans": 0, "exp": "日露戦争の講和で得た鉄道の権利が満鉄のもと。下関条約で得たのは遼東半島・台湾など。"}},
+{"id": "q27", "lv": 2, "type": "因果", "theme": "日本の外交（明治〜昭和）", "items": ["sankan", "nichiei", "kanzei", "manshu"], "steps": ["遼東半島を返させたロシアへの反発が強まり、ロシアの南下を警戒するイギリスと同盟を結んだ。", "日英同盟を背景に日露戦争に勝ち、国際的な地位が上がって関税自主権を回復した。", "大国の仲間入りをした日本は大陸での権益を広げ、やがて満州事変を起こした。"], "more": "三国干渉はロシア・ドイツ・フランス。「臥薪嘗胆」が合言葉になった。", "ref": "京都府の入試に同じ組み合わせ"},
+{"id": "q28", "lv": 2, "type": "因果", "theme": "日英同盟のゆくえ", "items": ["nichiei", "portsmouth", "washington", "sangoku"], "steps": ["日英同盟を背景に日露戦争を戦い、ポーツマス条約を結んだ。", "第一次大戦後のワシントン会議で四か国条約が結ばれ、日英同盟は解消された。", "その後、国際的に孤立した日本はドイツ・イタリアと手を結んだ。"], "more": "日本は日英同盟を理由に第一次世界大戦に参戦している。", "ref": "北海道の入試に同じ組み合わせ"},
+{"id": "q29", "lv": 3, "type": "因果", "theme": "日中関係（大正〜戦後）", "items": ["t21", "goshi", "nicchu", "nicchuheiwa"], "steps": ["二十一か条の要求の取り消しがパリ講和会議で認められず、中国で日本に反対する五・四運動が起こった。", "その後も日本と中国の対立は深まり、盧溝橋事件から全面的な戦争になった。", "戦後、日中共同声明で国交を正常化し、さらに平和友好条約を結んだ。"], "more": "日中共同声明（1972）と日中平和友好条約（1978）の順番はよく問われる。", "ref": "兵庫県の入試に同じ組み合わせ"},
+{"id": "q30", "lv": 3, "type": "因果", "theme": "日本と中国（昭和）", "items": ["manshu", "nicchu", "prc", "nicchukyodo"], "steps": ["満州を占領した日本は華北にも勢力を広げ、盧溝橋での衝突から日中戦争になった。", "日本の敗戦後、中国では内戦が起こり、共産党が中華人民共和国を建国した。", "アメリカと中国が歩み寄ったことを受けて、日本も中華人民共和国と国交を正常化した。"], "more": "日本は1952年に台湾の中華民国政府と条約を結んでいたが、日中共同声明でこの関係は終わった。", "ref": "埼玉県の入試に同じ組み合わせ（柳条湖事件・盧溝橋事件・中華人民共和国の成立・日中共同声明）"},
+{"id": "q31", "lv": 2, "type": "年代", "theme": "20世紀前半の日本と世界", "items": ["nichiro", "komesodo", "renmei", "kyoko"], "steps": ["見分け方：日露戦争は明治の終わりごろ。", "米騒動は第一次世界大戦の末期。国際連盟は大戦の講和のあと。", "世界恐慌は昭和の初め。ここから戦争への道が始まる。"], "more": "第一次世界大戦（1914〜1918）をはさんで、前が日露戦争、後が国際連盟と覚える。", "ref": "埼玉県の入試に同じ組み合わせ"},
+{"id": "q32", "lv": 3, "type": "因果", "theme": "満州事変から連盟脱退まで（月まで）", "items": ["manshu", "manshukoku", "goichigo", "dattai"], "steps": ["満州事変で満州の大部分を占領した軍は、翌年、満州国の建国を宣言した。", "満州国を認めようとしなかった犬養毅首相が、海軍の青年将校らに暗殺された。", "国際連盟は満州国を認めず、日本は脱退を通告した。"], "more": "五・一五事件で政党内閣の時代が終わった。", "ref": "柳条湖事件・五・一五事件・国際連盟脱退・二・二六事件を並べる形は、入試の整序問題として定番"},
+{"id": "q33", "lv": 2, "type": "因果", "theme": "日中戦争から三国同盟へ", "items": ["nicchu", "sodoin", "ww2", "sangoku"], "steps": ["日中戦争が長引いたので、政府は国民や物資を戦争に動員できる法律をつくった。", "ヨーロッパではドイツがポーランドに侵攻して第二次世界大戦が始まった。", "ドイツの勢いを見た日本は、ドイツ・イタリアと同盟を結んだ。"], "more": "同じころ日本は、石油などの資源を求めてフランス領インドシナに軍を進めた。", "ref": "福島県の入試に、日比谷焼き打ち事件・大戦景気・国家総動員法・石油危機を並べる問題"},
+{"id": "q34", "lv": 4, "type": "因果", "theme": "太平洋戦争までの1年あまり（月まで）", "items": ["sangoku", "yokusan", "nisso", "taiheiyo"], "steps": ["三国同盟を結んだ同じ秋、国内では政党が解散して大政翼賛会にまとめられた。", "南へ進むために北の安全を確保しようと、ソ連と中立条約を結んだ。", "南へ進む日本にアメリカは石油の輸出を禁止し、交渉が行きづまって開戦した。"], "more": "アメリカ・イギリス・中国・オランダが日本を経済的に封じこめた包囲網を「ABCD包囲網」と呼んだ。", "ref": "1940〜41年の月単位の順は、難関校や上位校の受験で差がつく"},
+{"id": "q35", "lv": 2, "type": "因果", "theme": "占領から独立へ", "items": ["potsdam", "koufu", "korea", "sanfran"], "steps": ["降伏した日本はGHQの占領下で民主化を進め、日本国憲法を公布した。", "冷戦が激しくなり、朝鮮戦争が起こった。", "アメリカは日本を西側の一員にしようと独立を急がせ、平和条約を結んだ。"], "more": "朝鮮戦争のとき、日本では警察予備隊（のちの自衛隊）がつくられ、特需景気が起きた。", "ref": "福島県の入試に、真珠湾攻撃・原爆投下・日本国憲法の公布・サンフランシスコ平和条約を並べる問題", "why": {"ask": "サンフランシスコ平和条約が朝鮮戦争より後だとわかる理由は？", "opts": ["朝鮮戦争で冷戦が激しくなり、アメリカが日本の独立を急いだから", "朝鮮戦争で日本が国連軍として戦い、その褒美として独立したから", "朝鮮戦争が終わってから講和会議が開かれたから"], "ans": 0, "exp": "朝鮮戦争は1950年に始まり、休戦は1953年。講和はその最中の1951年。アメリカは日本を西側陣営に組みこもうとした。"}},
+{"id": "q36", "lv": 2, "type": "因果", "theme": "戦後の外交", "items": ["koufu", "sanfran", "un", "okinawa"], "steps": ["新しい憲法のもとで、日本は平和条約を結んで独立を回復した。", "ソ連が反対していたため国連に入れなかったが、日ソ共同宣言で国交を回復し、同じ年に加盟できた。", "独立後もアメリカの統治が続いていた沖縄が、日本に復帰した。"], "more": "沖縄の復帰は佐藤栄作首相のとき。「核兵器をもたず、つくらず、もちこませず」の非核三原則もこのころ。", "ref": "宮崎県の入試に、日本国憲法の公布・サンフランシスコ平和条約・日ソ共同宣言と国連加盟・沖縄の復帰を並べる問題"},
+{"id": "q37", "lv": 4, "type": "年代", "theme": "戦後の東アジア外交（5つ・月まで）", "items": ["korea", "anpo", "nikkan", "okinawa", "nicchukyodo"], "steps": ["見分け方：朝鮮戦争は占領期の終わりごろ。", "安保改定は1960年、岸信介内閣。", "日韓基本条約は東京オリンピックの翌年。", "1972年は2つ。5月に沖縄の復帰、9月に日中共同声明。"], "more": "沖縄の復帰（佐藤栄作）と日中共同声明（田中角栄）は同じ年でも首相がちがう。", "ref": "鳥取県の入試に、朝鮮通信使・日朝修好条規・朝鮮戦争の特需・日韓基本条約を並べる問題"},
+{"id": "q38", "lv": 2, "type": "因果", "theme": "戦後の経済", "items": ["korea", "olympic", "kogai", "oil"], "steps": ["朝鮮戦争の特需で日本経済は立ち直り、高度経済成長が始まった。", "成長の象徴が東京オリンピックと新幹線。一方で工場の排水や煙による公害が深刻になった。", "公害対策が始まったあと、石油危機で物価が上がり、高度経済成長は終わった。"], "more": "石油危機のきっかけは第四次中東戦争（1973年）。", "ref": "長崎県の入試に、農地改革・朝鮮戦争の特需・高度経済成長・石油危機・バブル崩壊を並べる問題"},
+{"id": "q39", "lv": 3, "type": "因果", "theme": "冷戦の終わり", "items": ["berlin", "doitsu", "soren", "pko"], "steps": ["東ヨーロッパで民主化が進み、東西を分けていたベルリンの壁がこわされた。", "翌年、東西ドイツが統一した。", "東欧の変化はソ連にもおよび、ソ連は解体した。冷戦後の国際協力として、日本はPKOに参加するようになった。"], "more": "1989年のマルタ会談で、アメリカとソ連の首脳が冷戦の終結を宣言した。", "ref": "高知県の入試に、ポツダム宣言受諾・東京オリンピック・沖縄の復帰・東西ドイツ統一を並べる問題"},
+{"id": "q40", "lv": 4, "type": "年代", "theme": "日本と中国の2000年（6つ）", "items": ["kenzui", "kentoend", "kango", "ahen", "nisshin", "nicchukyodo"], "steps": ["見分け方：相手の国名で時代がわかる。隋は飛鳥時代。", "唐は平安時代の初めまで。遣唐使の停止は9世紀の終わり。", "明との勘合貿易は室町時代。", "清がアヘン戦争に負けたのは江戸時代の終わりごろ。日清戦争は明治。", "中華人民共和国との国交正常化は戦後。"], "more": "中国の王朝の順：隋→唐→宋→元→明→清→中華民国→中華人民共和国。", "ref": "埼玉県・沖縄県の入試に、中国との交流を時代をまたいで並べる問題"},
+{"id": "q41", "lv": 3, "type": "年代", "theme": "日本と朝鮮半島（5つ）", "items": ["bunroku", "nitcho", "heigo", "sanichi", "nikkan"], "steps": ["見分け方：秀吉の朝鮮出兵は安土桃山時代。", "日朝修好条規は明治の初め、江華島事件がきっかけ。", "韓国併合は日露戦争のあと。", "三・一独立運動は併合から9年後、第一次大戦の講和のころ。", "日韓基本条約は戦後の1965年。"], "more": "江戸時代には朝鮮通信使が将軍の代がわりごとに来日し、友好関係が続いた。", "ref": "鳥取県の入試に、朝鮮通信使・日朝修好条規・朝鮮戦争の特需・日韓基本条約を並べる問題"},
+{"id": "q42", "lv": 3, "type": "因果", "theme": "琉球から沖縄へ", "items": ["satsuma_ryukyu", "ryukyu", "okinawasen", "okinawa"], "steps": ["江戸時代、薩摩藩に従わされた琉球は、中国への朝貢も続ける状態になった。", "明治政府は琉球藩を置いたあと、それを廃止して沖縄県とした。", "太平洋戦争の末期、沖縄は住民を巻きこむ地上戦の場となり、戦後はアメリカが統治した。"], "more": "沖縄が日本に復帰したのは1972年。", "ref": "神奈川県・北海道の入試に、尚氏の琉球統一・薩摩藩の支配・沖縄県の設置などを並べる問題"},
+{"id": "q43", "lv": 4, "type": "因果", "theme": "土地と税のしくみ（5つ）", "items": [{"e": "konden", "t": "開いた土地の永久の私有を認める法が出される"}, {"e": "shugojito", "t": "荘園ごとに、年貢の取り立てなどを行う役人が置かれ始める"}, {"e": "kenchi", "t": "全国の田畑の面積や収穫量を調べ、耕す人を帳面に登録する"}, {"e": "chiso", "t": "土地の値段を基準に、税を現金で納めさせる"}, {"e": "noji", "t": "地主の土地を国が買い上げ、小作人に安く売りわたす"}], "steps": ["私有地を認める法から、貴族や寺社が土地を広げ、荘園が生まれた。", "源頼朝が荘園などに地頭を置き、武士が土地を支配するようになった。", "秀吉の太閤検地で荘園のしくみが消え、耕す農民が年貢を納める形になった。", "明治政府は地租改正で税を米から現金に変えた。", "戦後、GHQの指示で農地改革を行い、多くの小作人が自分の土地をもつ自作農になった。"], "more": "土地制度は「誰が土地をもち、誰が税をとるか」で区切ると流れがつかめる。", "ref": "石川県・兵庫県・山口県などの入試に、土地制度や農民のくらしを時代をまたいで並べる問題"},
+{"id": "q44", "lv": 4, "type": "因果", "theme": "キリスト教の400年（5つ）", "items": ["xavier", "bateren", "shimabara", "portugal", "gobo"], "steps": ["ザビエルの来日からキリシタンが増え、キリシタン大名も現れた。", "長崎が教会に寄付されていたことを知った秀吉は、宣教師を追放した。", "江戸幕府は禁教を徹底し、キリシタンも多く参加した島原・天草一揆が起きた。", "一揆のあと、布教と関係の深いポルトガル船の来航を禁止した。", "明治新政府も初めはキリスト教の禁止を続けたが、外国の抗議で1873年に高札を撤去した。"], "more": "秀吉は貿易は認めたので、バテレン追放令の効果は限られていた。", "ref": "全国の入試問題集で、鎖国の確立・島原・天草一揆・五榜の掲示・バテレン追放令を並べる形として出ている"},
+{"id": "q45", "lv": 3, "type": "因果", "theme": "ヨーロッパの動きと日本", "items": ["columbus", "luther", "magellan", "xavier"], "steps": ["アジアの香辛料を求めて新しい航路の開拓が進み、コロンブスが大西洋を横断した。", "ルターの宗教改革に対抗して、カトリックはイエズス会をつくり海外布教に力を入れた。", "スペインの援助を受けたマゼランの船隊が世界一周を果たし、ヨーロッパの人々がアジアへ来るようになった。その流れの中でザビエルが日本に来た。"], "more": "ザビエルはイエズス会の宣教師。宗教改革がなければイエズス会の海外布教もなかった。", "ref": "群馬県の入試に、宗教改革・ザビエル上陸・家康の禁教・島原・天草一揆を並べる問題"},
+{"id": "q46", "lv": 2, "type": "年代", "theme": "欧米の市民革命", "items": ["meiyo", "dokuritsu", "france", "napoleon"], "steps": ["見分け方：イギリスの名誉革命は17世紀（日本は江戸時代の初め〜中ごろ）。", "アメリカ独立宣言は18世紀後半。独立を助けたフランスは財政が苦しくなった。", "その財政難からフランス革命が起き、混乱の中でナポレオンが皇帝になった。"], "more": "名誉革命の翌年に権利章典が出された。", "ref": "市民革命の順は、世界史の基本として多くの県で出題"},
+{"id": "q47", "lv": 3, "type": "因果", "theme": "欧米のアジア進出と日本", "items": ["ahen", "perry", "sepoy", "nanboku_us"], "steps": ["イギリスがアヘン戦争で清を開国させ、アメリカも太平洋航路の寄港地を求めて日本に来た。", "アジアではイギリスの支配に反対するインド大反乱が起こった。", "アメリカでは南北戦争が始まり、日本への影響力が弱まった。その間に貿易の相手はイギリスが中心になった。"], "more": "ペリー来航の目的は、捕鯨船の補給地と、清との貿易のための寄港地の確保。", "ref": "マゼランの世界一周・アメリカの独立・アヘン戦争・ガンディーの民族運動を並べる形が整序問題の定番"},
+{"id": "q48", "lv": 3, "type": "因果", "theme": "清の滅亡と日中関係（5つ）", "items": ["nisshin", "shingai", "chuka", "t21", "goshi"], "steps": ["日清戦争に敗れた清では、列強に土地を分け取られ、国を立て直そうとする動きが高まった。", "孫文らの辛亥革命が起こった。", "翌年、中華民国が成立して清がほろんだ。", "第一次世界大戦中、日本は中国に二十一か条の要求を出した。", "パリ講和会議で要求の取り消しが認められず、五・四運動が起きた。"], "more": "孫文の三民主義は民族・民権・民生。", "ref": "兵庫県の入試に、二十一か条要求・五・四運動・日中戦争・日中平和友好条約を並べる問題"},
+{"id": "q49", "lv": 3, "type": "因果", "theme": "ロシア革命の影響", "items": ["russian", "siberia", "ussr", "futsu"], "steps": ["ロシアで社会主義の政府ができると、革命の広がりをおそれた日本などがシベリアに出兵した。", "干渉に耐えた革命政府はソ連を成立させた。", "社会主義の考えが日本に広がるのを警戒し、普通選挙法と同時に治安維持法がつくられた。"], "more": "日本がソ連と国交を結んだのは1925年。治安維持法と同じ年。", "ref": "福島県の入試に、ワシントン会議・ロシア革命・日朝修好条規・日独伊三国同盟を並べる問題"},
+{"id": "q50", "lv": 4, "type": "因果", "theme": "1918〜1919年（5つ・月まで）", "items": ["komesodo", "hara", "sanichi", "goshi", "versailles"], "steps": ["米騒動の責任をとって内閣がやめ、原敬が本格的な政党内閣をつくった。", "第一次世界大戦が終わり、民族自決の考えが広まる中で、朝鮮で三・一独立運動が起きた。", "パリ講和会議で日本の山東省の権益が認められそうになり、中国で五・四運動が起きた。", "講和会議の結果、ベルサイユ条約が結ばれた。"], "more": "民族自決はアメリカのウィルソン大統領が唱えた。ただしヨーロッパの一部にしか適用されなかった。", "ref": "上位校の受験で、同じ年の中の順番まで問う問題がある"},
+{"id": "q51", "lv": 3, "type": "年代", "theme": "文化の流れ（5つ）", "items": ["kojiki", "kokin", "byodoin", "kinkaku", "kaitai"], "steps": ["見分け方：『古事記』は奈良時代。漢字だけで書かれた天平文化の歴史書。", "『古今和歌集』はかな文字が広まった国風文化の時代。", "平等院鳳凰堂は摂関政治の全盛期、浄土信仰の広まり。", "金閣は足利義満の北山文化。", "『解体新書』は江戸時代の蘭学。田沼意次のころ。"], "more": "文化は「その時代の権力者」とセットで覚える：聖武天皇・藤原頼通・足利義満・田沼意次。", "ref": "宮崎県・大分県の入試に、文学や文化を時代をまたいで並べる問題"},
+{"id": "q52", "lv": 2, "type": "因果", "theme": "江戸幕府の支配が固まるまで", "items": ["sekigahara", "edo", "bukeshohatto", "sankin"], "steps": ["関ヶ原で勝った家康は、征夷大将軍となって江戸に幕府を開いた。", "大阪の陣で豊臣氏をほろぼした年に、大名を取りしまる武家諸法度を定めた。", "3代家光のとき、武家諸法度に参勤交代が加えられた。"], "more": "大名は親藩・譜代・外様に分けられ、外様は江戸から遠い場所に置かれた。", "ref": "東京都の入試に、御恩と奉公・管領と鎌倉府・戦国大名の城下町・武家諸法度を並べる問題"},
+{"id": "q53", "lv": 2, "type": "年代", "theme": "平安時代の前半", "items": ["heian", "tamura", "kentoend", "masakado"], "steps": ["見分け方：平安京をつくった桓武天皇が、東北に坂上田村麻呂を送った。", "遣唐使の停止は菅原道真。", "平将門の反乱は10世紀。地方の武士が力をもち始めた。"], "more": "10世紀には平将門と藤原純友の反乱がほぼ同じころに起きた。", "ref": "坂上田村麻呂・藤原純友の乱・白河上皇の院政・平清盛を並べる形が整序問題の定番"},
+{"id": "q54", "lv": 2, "type": "因果", "theme": "律令のくずれと土地", "items": ["taiho", "heijo", "sanze", "konden"], "steps": ["大宝律令で人々に口分田が与えられ、都も平城京に移った。", "人口が増えて口分田が足りなくなり、開いた土地の私有を3代まで認めた。", "期限が来ると土地が荒れたので、永久に私有を認めた。これが荘園のもとになった。"], "more": "重い税から逃げ出す人も多く、これも口分田が荒れる原因になった。", "ref": "静岡県の入試に、墾田永年私財法・国司の税の取り立て・院政と荘園を並べる問題", "why": {"ask": "墾田永年私財法が三世一身法より後だとわかる理由は？", "opts": ["3代たつと土地が国に返されるため耕作意欲が下がり、永久の私有を認めるしかなかったから", "三世一身法は鎌倉時代の法だから", "墾田永年私財法の失敗を三世一身法で立て直したから"], "ans": 0, "exp": "期限つきでは返す前に土地が荒れてしまう。そこで期限をなくしたのが墾田永年私財法。"}},
+{"id": "q55", "lv": 2, "type": "因果", "theme": "南北朝から室町の安定へ", "items": ["kenmu", "takauji", "nanboku", "kango"], "steps": ["公家を重んじた建武の新政に武士の不満が高まり、足利尊氏が新しい天皇を立てて幕府を開いた。", "南朝と北朝の争いが約60年続いたが、3代将軍足利義満が統一した。", "義満は明に使いを送り、倭寇と区別するため勘合を使った貿易を始めた。"], "more": "勘合貿易では、銅銭（明銭）が大量に輸入され、国内で使われた。", "ref": "愛知県の入試に、白河上皇の院政・守護と地頭の設置・建武の新政を並べる問題"},
+{"id": "q56", "lv": 3, "type": "因果", "theme": "下剋上の時代へ", "items": ["shocho", "onin", "yamashiro", "kaga"], "steps": ["村の自治（惣）が育ち、農民たちが団結して借金の帳消しを求める土一揆を起こすようになった。", "将軍のあとつぎ争いから応仁の乱が起こり、幕府の力が弱まった。", "応仁の乱のあと、山城国では武士と農民が守護大名を追い出し、加賀では一向宗の信者が守護を倒した。"], "more": "山城国一揆（1485）と加賀の一向一揆（1488）は3年しか離れていない。山城→加賀の順。", "ref": "福島県の入試に、荘園の成立・地頭の年貢請負・悪党・石高による知行を並べる問題"},
+{"id": "q57", "lv": 3, "type": "年代", "theme": "飛鳥時代の国づくり（5つ）", "items": ["setsusho", "kani", "kenpo17", "kenzui", "kento1"], "steps": ["見分け方：聖徳太子が政治を助け始めたあと、まず冠位十二階（603）。", "その翌年が十七条の憲法（604）。", "遣隋使の小野妹子はその3年後（607）。", "隋がほろんで唐ができ、最初の遣唐使を送った（630）。"], "more": "「冠位が先、憲法があと」はよく出るひっかけ。", "ref": "佐賀県2019年度入試に、大宝律令・冠位十二階と十七条の憲法・大化の改新を並べる問題があったと紹介されている"},
+{"id": "q58", "lv": 4, "type": "因果", "theme": "第一次世界大戦とその後（6つ）", "items": ["ww1", "t21", "russian", "versailles", "renmei", "washington"], "steps": ["大戦が始まると日本は参戦し、ヨーロッパ諸国の目がアジアに向かないすきに中国に要求を出した。", "大戦中、ロシアでは革命が起こり、社会主義の政府が戦争から離れた。", "大戦が終わり、ベルサイユ条約が結ばれた。", "講和会議でのウィルソンの提案から、国際連盟が発足した。", "その後、アジア・太平洋の問題を話し合うワシントン会議が開かれた。"], "more": "アメリカは国際連盟を提案したが、議会の反対で加盟しなかった。", "ref": "福島県・北海道の入試で、ワシントン会議を他の外交の出来事と並べる問題"},
+{"id": "q59", "lv": 4, "type": "因果", "theme": "明治初めの改革（6つ・月まで）", "items": ["gokajo", "hanseki", "haihan", "gakusei", "chohei", "chiso"], "steps": ["新しい政治の方針を示したあと、大名に土地と人民を返させた。", "続いて藩をやめて府県を置き、中央集権を完成させた。", "富国強兵をめざして、まず教育の学制を出した。", "次に徴兵令で近代的な軍隊をつくった。", "同じ年の夏、地租改正で財政を安定させた。"], "more": "1873年は「徴兵令（1月）→地租改正（7月）」。三大改革（学制・兵制・税制）の順番を問う問題は上位校で出る。", "ref": "新潟県の入試に、廃藩置県と地租改正を含む並べ替え"},
+{"id": "q60", "lv": 3, "type": "因果", "theme": "開国から倒幕へ（5つ）", "items": ["perry", "washin", "tsusho", "sakuradamon", "satcho"], "steps": ["ペリーは翌年の再来日で条約を結ばせた。", "アメリカの総領事ハリスの求めで、貿易を始める条約を結んだ。", "条約を勅許なしで結んだ井伊直弼が、反対派を弾圧したため暗殺された。", "幕府の権威が下がる中、薩摩と長州が手を結んだ。"], "more": "和親条約で開いたのは下田・函館。通商条約で開いたのは函館・神奈川（横浜）・長崎・新潟・兵庫（神戸）。", "ref": "新潟県の入試に、桜田門外の変・薩長同盟・廃藩置県・地租改正を並べる問題"},
+{"id": "q61", "lv": 3, "type": "因果", "theme": "イギリスからアメリカ・フランスへ（5つ）", "items": ["pilgrim", "puritan", "meiyo", "dokuritsu", "france"], "steps": ["国王が国教会を強制したため、信仰の自由を求めたピューリタンの一団が北アメリカに移住した。", "国内に残ったピューリタンを中心とする議会側が国王と戦い、国王を処刑した。", "共和政のあと王政にもどったが、再び国王と議会が対立し、議会が国王を追放して権利章典を認めさせた。", "イギリスの北アメリカ植民地は、本国の課税に反発して独立戦争を起こし、独立宣言を出した。", "独立を助けたフランスは財政が苦しくなり、革命が起きた。人権宣言は独立宣言の影響を受けている。"], "more": "よくある思いちがい：名誉革命がきっかけで北アメリカに移住したのではない。メイフラワー号（1620）は名誉革命（1688）より約70年前、ピューリタン革命よりも前。また、アメリカ独立宣言（1776）はフランス革命（1789）より13年早い。", "ref": "市民革命の順は多くの県で出題。千葉県教育委員会の学習プリントで年を照合"},
+{"id": "q62", "lv": 1, "type": "年代", "theme": "奈良時代の文化と仏教", "items": ["kojiki", "kokubunji", "daibutsu"], "steps": ["見分け方：『古事記』は平城京に移ってまもなく。", "聖武天皇が国ごとに国分寺を建てさせ、その中心として都に東大寺と大仏をつくった。"], "more": "国分寺→東大寺の大仏。地方の寺が先、総本山の大仏が後。", "ref": "兵庫県の入試に、法隆寺・東大寺・最澄と空海・鎌倉新仏教を並べる問題"},
+{"id": "q63", "lv": 2, "type": "因果", "theme": "聖武天皇の時代", "items": ["kokubunji", "konden", "daibutsu", "ganjin"], "steps": ["国ごとに国分寺を建てさせた2年後、開墾をすすめるため、開いた土地の永久の私有を認めた。", "同じ年に大仏をつくる命令も出され、約10年かけて完成した。", "大仏の完成の翌年、何度も航海に失敗した鑑真が来日し、正しい戒律を伝えた。"], "more": "国分寺の命令（741）は墾田永年私財法（743）より2年早い。どちらも聖武天皇のとき。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q64", "lv": 2, "type": "年代", "theme": "日本の歴史書と和歌集", "items": ["kojiki", "shoki", "kokin"], "steps": ["見分け方：『古事記』と『日本書紀』は奈良時代の初め。古事記が先。", "『古今和歌集』はかな文字が広まった平安時代の国風文化。"], "more": "『万葉集』（奈良時代の終わりごろ）は漢字を使って日本語を書いた万葉がなで書かれた。", "ref": "宮崎県の入試に、古事記・日本書紀、古今和歌集・源氏物語、平家物語、御伽草子を並べる問題"},
+{"id": "q65", "lv": 2, "type": "因果", "theme": "平安仏教の流れ", "items": ["daibutsu", "saicho", "kentoend", "byodoin"], "steps": ["奈良の大寺院が政治に口を出すようになり、桓武天皇は都を移した。新しい仏教を求めて最澄と空海が唐に渡った。", "やがて唐がおとろえ、遣唐使は停止された。", "社会の不安が高まる中で浄土信仰が広まり、藤原頼通が平等院鳳凰堂を建てた。"], "more": "最澄は比叡山延暦寺（天台宗）、空海は高野山金剛峯寺（真言宗）。", "ref": "香川県の入試に、最澄の延暦寺・浄土信仰と平等院・日蓮を並べる問題"},
+{"id": "q66", "lv": 3, "type": "年代", "theme": "10〜11世紀の武士と貴族", "items": ["masakado", "sumitomo", "michinaga", "insei"], "steps": ["見分け方：平将門（関東）が先、藤原純友（瀬戸内）が少し後。どちらも10世紀前半。", "藤原道長の摂関政治の全盛は11世紀前半。", "院政は11世紀の終わり。"], "more": "平将門と藤原純友の反乱をまとめて承平・天慶の乱という。", "ref": "坂上田村麻呂・藤原純友の乱・白河上皇の院政・平清盛を並べる形が整序問題の定番"},
+{"id": "q67", "lv": 1, "type": "因果", "theme": "源平の争乱と鎌倉幕府", "items": ["heiji", "dannoura", "yoritomo"], "steps": ["平治の乱で敗れた源義朝の子・頼朝は伊豆に流された。のちに兵を挙げ、弟の義経らが平氏を追いつめた。", "平氏をほろぼした頼朝は、守護・地頭を置いて全国に力を広げ、征夷大将軍に任じられた。"], "more": "頼朝は鎌倉を本拠地とした。三方を山、一方を海に囲まれた守りやすい土地。", "ref": "愛知県の入試に、院政・守護と地頭の設置・建武の新政を並べる問題"},
+{"id": "q68", "lv": 3, "type": "因果", "theme": "モンゴル帝国と日本", "items": ["genghis", "kublai", "bunei", "koan", "tokusei"], "steps": ["チンギス・ハンがモンゴルを統一し、ユーラシアに大帝国を築いた。", "孫のフビライが国号を元とし、日本に服属を求めた。", "執権北条時宗が断ったため、元軍が九州北部に攻めてきた。", "1度目の攻撃のあと石塁を築き、2度目の攻撃も防いだ。", "防衛戦で恩賞の土地がなく、生活に苦しむ御家人を救うため徳政令が出された。"], "more": "元は高麗（朝鮮半島）の軍も動員した。", "ref": "三重県・茨城県の入試に、元軍の襲来を他の鎌倉時代の出来事と並べる問題"},
+{"id": "q69", "lv": 2, "type": "因果", "theme": "室町の文化", "items": ["nanboku", "kinkaku", "onin", "ginkaku"], "steps": ["南北朝を統一し、明との貿易で富を得た足利義満は、北山に金閣を建てた（北山文化）。", "8代将軍足利義政のあとつぎ争いなどから応仁の乱が起こった。", "乱のあと、義政は東山に銀閣を建てた（東山文化）。"], "more": "銀閣と同じ敷地の東求堂には、今の和室のもとになった書院造の部屋がある。", "ref": "茨城県の入試に、正倉院・中尊寺金色堂・姫路城・日光東照宮を並べる問題"},
+{"id": "q70", "lv": 3, "type": "年代", "theme": "東アジアの交流（室町）", "items": ["kango", "ryukyu_sho", "onin", "teppo"], "steps": ["見分け方：勘合貿易は足利義満のとき。", "琉球王国の成立は勘合貿易の少しあと。中国・日本・東南アジアを結ぶ中継貿易で栄えた。", "応仁の乱は室町時代の後半。", "鉄砲伝来は戦国時代。"], "more": "琉球王国の首都は首里。", "ref": "神奈川県・北海道の入試に、尚氏による琉球統一を含む並べ替え"},
+{"id": "q71", "lv": 2, "type": "因果", "theme": "大航海時代とアジア", "items": ["columbus", "gama", "magellan", "teppo"], "steps": ["アジアの香辛料を求めて、スペインの援助でコロンブスは西へ、ポルトガルのガマはアフリカを回ってインドへ向かった。", "スペインのマゼラン船隊が世界一周を果たし、地球が丸いことが確かめられた。", "ヨーロッパの船がアジアに来るようになり、ポルトガル人が種子島に鉄砲を伝えた。"], "more": "コロンブス（1492）はガマ（1498）より6年早い。", "ref": "高校入試の整序問題で、マゼランの世界一周を他の世界の出来事と並べる形が定番"},
+{"id": "q72", "lv": 2, "type": "因果", "theme": "信長の城と経済政策", "items": ["okehazama", "muromachi_end", "azuchi", "honnoji"], "steps": ["桶狭間の勝利で勢いをつけた信長は、京都に入ったあと将軍の足利義昭を追放した。", "長篠の戦いの翌年、琵琶湖のほとりに安土城を築き始め、城下で楽市・楽座を行った。", "統一を目前に、本能寺で家臣の明智光秀に討たれた。"], "more": "安土城は天守をもつ壮大な城で、信長の権力を示した。", "ref": "信長の事業は多くの県で「人物と政策」を結びつける形で出る"},
+{"id": "q73", "lv": 2, "type": "因果", "theme": "秀吉の統一と朝鮮出兵", "items": ["honnoji", "kenchi", "unify", "bunroku"], "steps": ["本能寺の変のあと、明智光秀を倒した秀吉が信長の後継者となり、検地を始めた。", "各地の大名を従え、北条氏を倒して全国を統一した。", "国内の統一のあと、明の征服をめざして朝鮮に大軍を送った。"], "more": "朝鮮出兵は2度（文禄の役・慶長の役）。秀吉の死で兵は引きあげた。", "ref": "新潟県・山形県の入試に、秀吉を含む人物や政策を並べる問題"},
+{"id": "q74", "lv": 3, "type": "因果", "theme": "江戸幕府の成立（月まで）", "items": ["sekigahara", "edo", "osaka_natsu", "bukeshohatto"], "steps": ["関ヶ原で勝った家康は征夷大将軍となり江戸に幕府を開いた。", "豊臣氏は大阪城に残っていたが、大阪の陣でほろぼされた。", "豊臣氏をほろぼした同じ年に、大名を取りしまる武家諸法度を定めた。"], "more": "1615年は、5月に大阪夏の陣、7月に武家諸法度。", "ref": "東京都の入試に、武家諸法度を含む政治のしくみの並べ替え"},
+{"id": "q75", "lv": 3, "type": "年代", "theme": "江戸幕府と周りの地域", "items": ["tsushinshi", "satsuma_ryukyu", "shimabara", "ainu_shakushain"], "steps": ["見分け方：朝鮮との国交回復は幕府が開かれてまもなく。対馬藩が仲立ちした。", "薩摩藩が琉球を従えたのも江戸時代の初め。", "島原・天草一揆は家光のとき。", "シャクシャインの戦いは家光より後、4代家綱のころ。"], "more": "「4つの窓口」：長崎（オランダ・中国）、対馬（朝鮮）、薩摩（琉球）、松前（アイヌ）。", "ref": "鳥取県・神奈川県・北海道の入試に、朝鮮・琉球との関係を並べる問題"},
+{"id": "q76", "lv": 3, "type": "因果", "theme": "江戸前期の政治", "items": ["meireki", "tsunayoshi", "hakuseki", "kyoho"], "steps": ["明暦の大火で江戸の大部分が焼け、復興費で幕府の財政が苦しくなった。", "5代将軍綱吉は学問を重んじたが、寺社の建立などで支出がふくらみ、質の悪い貨幣を出して物価が上がった。", "新井白石は貨幣の質をもどし、長崎貿易を制限して金銀の流出をおさえた。", "それでも財政は立ち直らず、8代吉宗が享保の改革を始めた。"], "more": "綱吉の生類憐みの令は、犬を特に大切にさせた。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q77", "lv": 3, "type": "因果", "theme": "ききんと改革", "items": ["tanuma", "tenmei", "kansei", "oshio", "tenpo"], "steps": ["田沼意次が商業を重んじる政治を進めていた中、天明のききんが起こった。", "百姓一揆や打ちこわしが続き、田沼は失脚して松平定信が寛政の改革を始めた。", "のちに天保のききんで苦しむ人々を救おうと、元役人の大塩平八郎が反乱を起こした。", "幕府の権威がゆらぐ中、水野忠邦が天保の改革を始めた。"], "more": "ききんのたびに改革がある。天明のききん→寛政の改革、天保のききん→天保の改革。", "ref": "全国の入試問題集で、江戸の改革を並べる問題がくり返し出ている"},
+{"id": "q78", "lv": 3, "type": "因果", "theme": "外国船の接近（5つ）", "items": ["laxman", "phaeton", "ikokusen", "bansha", "shinsui"], "steps": ["ロシアのラクスマンが根室に来て通商を求めた。", "イギリス船フェートン号が長崎に侵入し、外国船への警戒が強まった。", "幕府は外国船を砲撃して追い払う方針を出した。", "この方針を批判した渡辺崋山・高野長英が処罰された（蛮社の獄）。", "アヘン戦争で清が敗れたことを知り、幕府は外国船に燃料や水を与える方針に変えた。"], "more": "打払令でアメリカのモリソン号が砲撃された事件（1837年）を、崋山や長英が批判した。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q79", "lv": 2, "type": "年代", "theme": "江戸の学問", "items": ["kujikata", "kaitai", "ino", "bansha"], "steps": ["見分け方：公事方御定書は吉宗。吉宗は洋書の輸入をゆるめ、蘭学が広まるきっかけをつくった。", "『解体新書』は田沼の時代。", "伊能忠敬が測量を始めたのは1800年、寛政の改革のあと。", "蘭学者が処罰された蛮社の獄は天保の改革の直前。"], "more": "本居宣長は『古事記伝』で国学を大成した。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q80", "lv": 3, "type": "因果", "theme": "アヘン戦争と日本の開国", "items": ["ahen", "shinsui", "perry", "washin"], "steps": ["アヘン戦争で清がイギリスに敗れる様子を知った幕府は、打払令をやめ、外国船に燃料や水を与える方針に変えた。", "その約10年後、アメリカのペリーが浦賀に来航し、開国を求めた。", "ペリーは翌年ふたたび来航し、日米和親条約を結ばせた。"], "more": "清は南京条約で香港をゆずり、5港を開いた。日本も同じ目にあうことをおそれた。", "ref": "アジアの出来事と日本の対応を組み合わせる形は、群馬県・福島県などで見られる"},
+{"id": "q81", "lv": 3, "type": "因果", "theme": "薩摩藩と長州藩の転換", "items": ["namamugi", "choshu", "satsuei", "shimonoseki_bombard", "satcho"], "steps": ["薩摩藩の行列を横切ったイギリス人が殺された（生麦事件）。", "翌年5月、長州藩は攘夷を実行して下関で外国船を砲撃した。", "同じ年の7月、生麦事件の報復でイギリス艦隊が鹿児島を攻撃した（薩英戦争）。", "翌年、4か国の艦隊が下関を攻撃し、長州藩も攘夷が無理だと知った。", "攘夷をあきらめた両藩は、倒幕のために手を結んだ。"], "more": "薩英戦争のあと、薩摩藩はイギリスに近づいた。", "ref": "全国の入試問題集で、長州藩の外国船砲撃・四国艦隊下関砲撃・薩長同盟を並べる形として出ている"},
+{"id": "q82", "lv": 2, "type": "因果", "theme": "江戸幕府の終わり", "items": ["satcho", "taisei", "oseifukko", "boshin"], "steps": ["薩長同盟で倒幕の動きが強まり、徳川慶喜は政権を朝廷に返した。", "同じ年の12月、天皇中心の政治にもどすことが宣言され、慶喜は官職と領地の返上を求められた。", "これに反発した旧幕府軍と新政府軍が、鳥羽・伏見で戦った。"], "more": "江戸城は勝海舟と西郷隆盛の話し合いで、戦わずに明けわたされた。", "ref": "全国の入試問題集で、大政奉還を含む幕末の並べ替え"},
+{"id": "q83", "lv": 3, "type": "年代", "theme": "文明開化と殖産興業（月まで）", "items": ["gakusei", "tetsudo", "tomioka", "chohei"], "steps": ["見分け方：1872年は旧暦で、学制（8月）→鉄道開通（9月）→富岡製糸場（10月）。", "徴兵令は翌年の1月（この年から太陽暦）。"], "more": "鉄道の開通日は旧暦で9月12日。新暦（太陽暦）が始まったのは1873年から。", "ref": "新橋・横浜間の鉄道開通を並べる形は整序問題の定番"},
+{"id": "q84", "lv": 3, "type": "因果", "theme": "征韓論から西南戦争へ", "items": ["iwakura", "seikan", "minsen", "seinan"], "steps": ["政府の中心人物が岩倉使節団で欧米を回っている間、留守の西郷隆盛らは朝鮮に武力で開国をせまる征韓論を進めた。", "帰国した大久保利通らは国内の改革を優先して反対し、西郷や板垣退助は政府を去った。", "政府を去った板垣らは、民撰議院設立の建白書を出した。", "西郷は鹿児島にもどり、不満をもつ士族におされて西南戦争を起こした。"], "more": "政府を去ったあと、板垣は言論で、西郷は武力で政府に対抗した。", "ref": "教科書の流れにそった練習問題", "why": {"ask": "板垣退助や西郷隆盛が政府を去ったきっかけは？", "opts": ["征韓論をめぐる対立", "西南戦争での敗北", "大日本帝国憲法への反対"], "ans": 0, "exp": "岩倉使節団から帰国した大久保らが国内の改革を優先して征韓論に反対し、西郷・板垣らは政府を去った。"}},
+{"id": "q85", "lv": 3, "type": "因果", "theme": "朝鮮の開国", "items": ["seikan", "kanghwa", "nitcho", "koko"], "steps": ["征韓派が去ったあとも、政府は朝鮮との国交を求め、軍艦を朝鮮の沿岸に送った。江華島で砲撃を受ける事件が起きた。", "この事件をきっかけに、日本は朝鮮に不平等な条約を結ばせて開国させた。", "開国後の朝鮮では外国の勢力に反発する動きが強まり、農民の反乱が起こった。"], "more": "日朝修好条規は、日本が朝鮮に領事裁判権を認めさせた不平等条約。", "ref": "鳥取県の入試に、朝鮮通信使・日朝修好条規・朝鮮戦争の特需・日韓基本条約を並べる問題"},
+{"id": "q86", "lv": 3, "type": "因果", "theme": "政党の誕生", "items": ["chokuyu", "jiyuto", "kaishinto", "chichibu", "kenpo"], "steps": ["政府が10年後の国会開設を約束すると、板垣退助はフランス流の自由党をつくった。", "翌年、大隈重信がイギリス流の立憲改進党をつくった。", "不景気で苦しむ農民が自由党員と結びつき、秩父事件などの激化事件が起きた。", "政府は伊藤博文を中心に憲法づくりを進め、発布した。"], "more": "大隈重信はのちに早稲田大学のもとになる東京専門学校をつくった。", "ref": "国会期成同盟・内閣制度・憲法発布などを並べる形が整序問題の定番"},
+{"id": "q87", "lv": 2, "type": "年代", "theme": "明治の教育と社会", "items": ["gakusei", "kenpo", "chokugo", "ashio"], "steps": ["見分け方：学制は明治の初め。", "大日本帝国憲法の発布の翌年に教育勅語。", "田中正造が足尾鉱毒問題を議会で取り上げたのは、帝国議会が開かれた翌年。"], "more": "学制→教育勅語→教育基本法（戦後）は教育の流れとしてよく出る。", "ref": "学制・教育勅語・教育基本法を並べる形が整序問題の定番"},
+{"id": "q88", "lv": 3, "type": "因果", "theme": "日英同盟ができるまで", "items": ["sankan", "giwadan", "nichiei", "nichiro"], "steps": ["三国干渉で遼東半島を返させたロシアは、そこを借りて南下を進めた。", "清で義和団事件が起き、鎮圧のあともロシアは満州に軍をとどめた。", "ロシアの南下を警戒するイギリスと、日本は同盟を結んだ。", "交渉が行きづまり、日露戦争が始まった。"], "more": "日露戦争では、与謝野晶子が「君死にたまふことなかれ」とよんで戦争に反対した。", "ref": "京都府・北海道の入試に、日英同盟を含む外交の並べ替え", "why": {"ask": "日英同盟が結ばれた理由として正しいのは？", "opts": ["ロシアの南下にイギリスと日本が共同で対抗するため", "第一次世界大戦に参戦するため", "ワシントン会議の約束を守るため"], "ans": 0, "exp": "義和団事件のあともロシアが満州から兵を引かなかったことが、日英両国の危機感を高めた。"}},
+{"id": "q89", "lv": 2, "type": "年代", "theme": "明治の産業", "items": ["tomioka", "yawata", "heigo", "kanzei"], "steps": ["見分け方：富岡製糸場は明治の初め、殖産興業。", "八幡製鉄所は日清戦争の賠償金で建てられ、20世紀の初めに操業。", "韓国併合と関税自主権の回復は明治の終わり。併合が先。"], "more": "軽工業（製糸・紡績）の産業革命は日清戦争ごろ、重工業は日露戦争ごろ。", "ref": "秋田県・茨城県の入試に、産業の発展を並べる問題"},
+{"id": "q90", "lv": 3, "type": "年代", "theme": "大正デモクラシー", "items": ["seito", "taisho_seihen", "hara", "suiheisha", "futsu"], "steps": ["見分け方：青鞜社は明治の最後の年。", "護憲運動で内閣がたおれたのは大正の初め。", "原敬の政党内閣は米騒動のあと。", "全国水平社はその数年後。", "普通選挙法で大正デモクラシーの運動が一つの到達点をむかえた。"], "more": "吉野作造は民本主義を唱え、政治に民衆の考えを反映させることを主張した。", "ref": "岡山県の入試に、国会期成同盟・日英同盟・青鞜社・盧溝橋事件を並べる問題"},
+{"id": "q91", "lv": 3, "type": "因果", "theme": "昭和の不景気から戦争へ", "items": ["kanto", "kinyu", "kyoko", "manshu"], "steps": ["関東大震災で多くの企業が損害を受け、その手形の処理が問題になった。", "銀行の経営不安から取りつけ騒ぎが起き、金融恐慌になった。", "さらにアメリカから世界恐慌が広がり、日本でも農村を中心に深刻な不景気になった。", "不景気の打開を満州に求める動きが軍の中で強まり、満州事変が起こった。"], "more": "世界恐慌のとき、アメリカはニューディール政策、イギリス・フランスはブロック経済で対応した。", "ref": "埼玉県の入試に、日露戦争・米騒動・国際連盟・世界恐慌を並べる問題"},
+{"id": "q92", "lv": 2, "type": "年代", "theme": "世界恐慌への対応", "items": ["kyoko", "newdeal", "ww2", "atlantic"], "steps": ["見分け方：世界恐慌のあと、アメリカのローズベルト大統領がニューディール政策を始めた。", "第二次世界大戦はドイツのポーランド侵攻で始まった。", "大西洋憲章はアメリカが参戦する前、太平洋戦争の4か月前。"], "more": "大西洋憲章の考えが、戦後の国際連合のもとになった。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q93", "lv": 3, "type": "因果", "theme": "太平洋戦争の流れ", "items": ["taiheiyo", "midway", "sokai", "okinawasen", "sorensan"], "steps": ["開戦から半年ほどは日本が勢力を広げたが、ミッドウェー海戦で大敗し、戦局は不利になった。", "本土への空襲が激しくなり、都市の小学生が地方に集団で疎開した。", "アメリカ軍は沖縄に上陸し、住民を巻きこむ地上戦になった。", "広島に原爆が投下された2日後、ソ連が中立条約を破って宣戦した。"], "more": "1945年8月：6日広島、8日ソ連の宣戦、9日長崎、14日ポツダム宣言受諾、15日玉音放送。", "ref": "沖縄県の入試に、五・一五事件・沖縄戦・原爆投下・沖縄の復帰を並べる問題"},
+{"id": "q94", "lv": 4, "type": "年代", "theme": "1945年8月（日にちまで）", "items": ["genbaku", "sorensan", "nagasaki", "potsdam"], "steps": ["見分け方：6日に広島。", "8日にソ連が宣戦。", "9日に長崎。", "14日にポツダム宣言の受け入れを決め、15日に国民に伝えた。"], "more": "ソ連の宣戦は長崎の原爆の前日。よく問われる順番。", "ref": "上位校の受験で、日にちの順まで問われることがある"},
+{"id": "q95", "lv": 2, "type": "因果", "theme": "占領下の民主化", "items": ["potsdam", "zaibatsu", "noji", "koufu"], "steps": ["降伏した日本はGHQの占領下に入り、経済の民主化として財閥の解体が始まった。", "農村では、地主の土地を小作人に安く売る農地改革が行われた。", "民主化の仕上げとして、新しい日本国憲法が公布された。"], "more": "農地改革は1946年10月の法律で本格化し、憲法公布（11月）の直前。", "ref": "長崎県・高知県の入試に、農地改革・財閥解体を含む経済の並べ替え"},
+{"id": "q96", "lv": 3, "type": "因果", "theme": "冷戦の始まりと日本", "items": ["kokuren", "nato", "prc", "korea", "sanfran"], "steps": ["戦後すぐに国際連合ができたが、アメリカとソ連の対立が深まった。", "西側の国々は軍事同盟NATOをつくった。", "同じ年、中国では共産党が中華人民共和国をつくった。", "翌年、朝鮮半島で戦争が始まった。", "アメリカは日本を西側に組みこもうと、講和を急いだ。"], "more": "東側は1955年にワルシャワ条約機構をつくった。", "ref": "福島県・宮崎県の入試に、戦後の外交を並べる問題"},
+{"id": "q97", "lv": 3, "type": "因果", "theme": "警察予備隊から自衛隊へ", "items": ["korea", "sanfran", "jieitai", "system55"], "steps": ["朝鮮戦争が始まり、GHQの指示で警察予備隊がつくられた。", "独立を回復した年に保安隊に改められ、1954年に自衛隊となった。", "翌年、自由民主党ができ、長く政権をにぎる55年体制が始まった。"], "more": "55年体制では、自民党と日本社会党が二大政党だった。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q98", "lv": 3, "type": "年代", "theme": "1950年代（月まで）", "items": ["bikini", "jieitai", "aa", "system55", "un"], "steps": ["見分け方：1954年は3月に第五福竜丸、7月に自衛隊の発足。", "1955年は4月にアジア・アフリカ会議、11月に自民党結成。", "1956年12月に国際連合加盟。"], "more": "第五福竜丸の事件をきっかけに、翌年広島で第1回原水爆禁止世界大会が開かれた。", "ref": "上位校の受験で、同じ年の中の順番まで問う問題がある"},
+{"id": "q99", "lv": 2, "type": "因果", "theme": "高度経済成長と公害", "items": ["ikeda", "olympic", "kogai", "kankyocho", "oil"], "steps": ["所得倍増計画のもとで経済は急成長し、東京オリンピックに合わせて新幹線や高速道路が整った。", "一方で公害が深刻になり、公害対策基本法が制定された。", "さらに公害対策を進めるため環境庁がつくられた。", "中東戦争をきっかけに石油の値段が上がり、高度経済成長は終わった。"], "more": "四大公害病：水俣病・新潟水俣病・イタイイタイ病・四日市ぜんそく。", "ref": "長崎県の入試に、戦後の経済を並べる問題"},
+{"id": "q100", "lv": 3, "type": "年代", "theme": "冷戦の山場と終わり", "items": ["korea", "cuba", "berlin", "malta", "soren"], "steps": ["見分け方：朝鮮戦争は冷戦の初め。", "キューバ危機は1960年代、米ソが核戦争の寸前までいった。", "ベルリンの壁の崩壊は1989年11月。", "翌月のマルタ会談で冷戦の終結を宣言した。", "ソ連の解体は1991年。"], "more": "ベルリンの壁がつくられたのは1961年。キューバ危機の前年。", "ref": "高知県の入試に、東西ドイツ統一を含む並べ替え"},
+{"id": "q101", "lv": 2, "type": "年代", "theme": "平成の日本と世界", "items": ["eu", "hanshin", "kyotogi", "tero", "higashi"], "steps": ["見分け方：EUの発足は冷戦後まもなく。", "阪神・淡路大震災は1995年。", "京都議定書は1997年。", "アメリカ同時多発テロは21世紀の最初の年。", "東日本大震災は2011年。"], "more": "阪神・淡路大震災の年は「ボランティア元年」と呼ばれる。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q102", "lv": 2, "type": "因果", "theme": "イギリスの議会政治", "items": ["magna", "puritan", "meiyo", "kenri"], "steps": ["中世に、貴族が国王の権力を制限するマグナ・カルタを認めさせた。", "17世紀、国王と議会が対立し、議会側が国王を処刑した。", "王政にもどったあと再び対立が起き、議会が国王を追放した。", "翌年、議会の権利を確認する権利章典が出された。"], "more": "権利章典によって「国王は君臨すれども統治せず」の立憲君主制が確立した。", "ref": "市民革命の順は多くの県で出題。千葉県教育委員会の学習プリントで年を照合"},
+{"id": "q103", "lv": 3, "type": "因果", "theme": "アメリカの独立", "items": ["pilgrim", "dokuritsu_war", "dokuritsu", "france"], "steps": ["イギリスから移った人々が北アメリカに植民地を広げた。", "本国が税を重くしたことに反発し、植民地は独立戦争を始めた。", "戦争の翌年に独立宣言を出した。", "アメリカを支援したフランスは財政が悪化し、フランス革命につながった。"], "more": "独立戦争の総司令官はワシントン。のちの初代大統領。", "ref": "高校入試の整序問題で、アメリカの独立を世界の出来事と並べる形が定番", "why": {"ask": "アメリカ独立宣言とフランス革命の関係で正しいのは？", "opts": ["独立宣言が先で、フランス革命の人権宣言に影響を与えた", "フランス革命が先で、アメリカ独立宣言に影響を与えた", "同じ年に起きた"], "ans": 0, "exp": "独立宣言は1776年、フランス革命は1789年。独立を助けたフランスの財政難も革命の原因になった。"}},
+{"id": "q104", "lv": 3, "type": "年代", "theme": "19世紀の世界", "items": ["napoleon", "ahen", "nanboku_us", "suez", "germany"], "steps": ["見分け方：ナポレオンは19世紀の初め。", "アヘン戦争は1840年。", "南北戦争は日本の開国のあと。", "スエズ運河の開通は明治元年の翌年。", "ドイツ帝国の成立は廃藩置県と同じ年。"], "more": "スエズ運河の開通で、ヨーロッパからアジアへの航路が大きく短くなった。", "ref": "マゼランの世界一周・アメリカの独立・アヘン戦争などを並べる形が整序問題の定番"},
+{"id": "q105", "lv": 3, "type": "因果", "theme": "南北戦争と日本の開国", "items": ["tsusho", "nanboku_us", "lincoln"], "steps": ["通商条約で日本と貿易を始めたアメリカでは、その後、奴隷制などをめぐって南北戦争が起きた。", "戦争中にリンカン大統領が奴隷解放宣言を出した。"], "more": "南北戦争のあいだ、日本の貿易相手はイギリスが中心になった。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q106", "lv": 2, "type": "年代", "theme": "沖縄の歴史", "items": ["ryukyu_sho", "satsuma_ryukyu", "ryukyu", "okinawasen", "okinawa"], "steps": ["見分け方：琉球王国の成立は室町時代。", "薩摩藩の支配は江戸時代の初め。", "沖縄県の設置は明治。", "沖縄戦は太平洋戦争の末期。", "日本への復帰は1972年。"], "more": "首里城は琉球王国の王城。", "ref": "神奈川県・北海道の入試に、尚氏による琉球統一から沖縄の返還までを並べる問題"},
+{"id": "q107", "lv": 3, "type": "年代", "theme": "北海道とアイヌの歴史", "items": ["ainu_shakushain", "laxman", "ino", "karafuto"], "steps": ["見分け方：シャクシャインの戦いは江戸時代の前半。", "ロシアのラクスマンが根室に来たのは寛政の改革のころ。", "伊能忠敬の蝦夷地測量はその8年後。", "樺太・千島交換条約は明治の初め。明治政府は蝦夷地を北海道と改め、開拓使を置いた。"], "more": "北海道の開拓では、屯田兵が開拓と防備にあたった。", "ref": "北海道の入試に、北方の歴史を含む並べ替え"},
+{"id": "q108", "lv": 4, "type": "年代", "theme": "日本と中国の外交（6つ）", "items": ["himiko", "kento1", "kango", "nisshin", "manshu", "nicchuheiwa"], "steps": ["見分け方：相手の王朝で時代がわかる。魏は3世紀。", "唐は7世紀。", "明は室町時代。", "清は日清戦争まで。", "満州事変は昭和の初め。", "日中平和友好条約は戦後。"], "more": "中国の王朝：漢→魏→隋→唐→宋→元→明→清→中華民国→中華人民共和国。", "ref": "埼玉県・沖縄県の入試に、中国との交流を時代をまたいで並べる問題"},
+{"id": "q109", "lv": 4, "type": "因果", "theme": "土地と農民（6つ）", "items": ["sanze", "konden", "shocho", "katanagari", "chiso", "noji"], "steps": ["口分田が足りなくなり、まず3代に限って開墾地の私有を認めた。", "次に永久の私有を認め、荘園が広がった。", "室町時代には村の自治（惣）ができ、農民は団結して一揆を起こすようになった。", "秀吉は刀狩で農民から武器を取り上げ、兵農分離を進めた。", "明治政府は地租改正で、土地の持ち主に現金で税を納めさせた。", "戦後の農地改革で、多くの小作人が自作農になった。"], "more": "「村」は惣（室町）→五人組（江戸）と、まとまり方が変わる。", "ref": "石川県・山口県の入試に、土地制度や農民のくらしを時代をまたいで並べる問題"},
+{"id": "q110", "lv": 3, "type": "年代", "theme": "武士の政権の長", "items": ["tamura", "yoritomo", "takauji", "edo"], "steps": ["見分け方：坂上田村麻呂は平安時代、蝦夷を従わせるための征夷大将軍。", "源頼朝は鎌倉幕府。", "足利尊氏は室町幕府。", "徳川家康は江戸幕府。"], "more": "征夷大将軍は、もとは東北遠征の総大将の役職名だった。", "ref": "群馬県の入試に、藤原道長・源頼朝・足利義満・織田信長・徳川吉宗を人物で並べる問題"},
+{"id": "q111", "lv": 2, "type": "年代", "theme": "都と政治の中心", "items": ["heijo", "heian", "yoritomo", "takauji", "edo"], "steps": ["見分け方：奈良の平城京（奈良時代）。", "京都の平安京（平安時代）。", "鎌倉幕府（鎌倉時代）。", "京都の室町に幕府（室町時代）。", "江戸幕府（江戸時代）。"], "more": "室町幕府の名前は、足利義満が京都の室町に「花の御所」を建てたことから。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q112", "lv": 4, "type": "因果", "theme": "条約改正の全体（6つ）", "items": ["tsusho", "iwakura", "kenpo", "ryoji", "nichiro", "kanzei"], "steps": ["不平等な通商条約を結んだ。", "岩倉使節団は改正交渉に失敗し、国内の制度を整える必要を知った。", "憲法をつくり、近代国家のしくみを整えた。", "ロシアを警戒するイギリスと交渉し、領事裁判権を撤廃した。", "日露戦争に勝って国際的な地位が上がった。", "関税自主権を回復し、条約改正が完成した。"], "more": "井上馨は鹿鳴館で舞踏会を開く欧化政策で交渉したが、反発を受けて失敗した。", "ref": "鹿児島県・京都府の入試で、関税自主権の完全回復を他の出来事と並べる問題"},
+{"id": "q113", "lv": 3, "type": "因果", "theme": "第一次大戦と日本の経済", "items": ["ww1", "russian", "komesodo", "kanto", "kinyu"], "steps": ["大戦中、日本は輸出がのびて好景気になった。", "ロシア革命への干渉としてシベリア出兵が決まり、米の買いしめで米価が上がった。", "米騒動が全国に広がった。", "大戦後は不景気が続き、関東大震災がさらに打撃を与えた。", "震災の後始末もあって、銀行の経営不安から金融恐慌が起きた。"], "more": "大戦中には「成金」と呼ばれる急に金持ちになった人々が現れた。", "ref": "福島県の入試に、大戦景気・国家総動員法などを並べる問題"},
+{"id": "q114", "lv": 3, "type": "年代", "theme": "大正から昭和へ", "items": ["renmei", "suiheisha", "radio", "kinyu", "goichigo"], "steps": ["見分け方：国際連盟は大戦後すぐ。", "全国水平社は大正の後半。", "ラジオ放送は普通選挙法と同じ年。", "金融恐慌は昭和の初め、世界恐慌の前。", "五・一五事件は満州事変の翌年。"], "more": "大正時代には新聞・雑誌・ラジオ・映画などの大衆文化が広がった。", "ref": "江華島事件・吉野作造の民本主義・世界恐慌などを並べる形が整序問題の定番"},
+{"id": "q115", "lv": 2, "type": "因果", "theme": "条約で読む日本とロシア・ソ連", "items": ["karafuto", "portsmouth", "nisso", "nisso_kyodo"], "steps": ["明治政府はロシアと国境を決め、樺太をロシア領、千島列島を日本領とした。", "日露戦争の講和で、日本は樺太の南半分を得た。", "太平洋戦争の前、北の安全のためにソ連と中立条約を結んだ。", "戦後、日ソ共同宣言でソ連と国交を回復した。"], "more": "日ソ共同宣言では平和条約を結んだあとに歯舞群島・色丹島を引きわたすとしたが、平和条約はまだ結ばれていない。", "ref": "北海道の入試に、日英同盟・ポーツマス条約などを並べる問題"},
+{"id": "q116", "lv": 3, "type": "因果", "theme": "アメリカとの関係（5つ）", "items": ["perry", "ww1", "taiheiyo", "sanfran", "anpo"], "steps": ["ペリーの来航で日本は開国した。", "第一次世界大戦ではともに連合国側だった。", "中国進出をめぐって対立が深まり、太平洋戦争になった。", "戦後、平和条約と同時に日米安全保障条約を結んだ。", "安保条約の改定をめぐって大規模な反対運動が起きた。"], "more": "岡山県の入試には、日米修好通商条約・真珠湾攻撃・講和会議・新安保条約を並べる問題がある。", "ref": "岡山県の入試に、日米修好通商条約・真珠湾攻撃・サンフランシスコ講和会議・新日米安保条約を並べる問題"},
+{"id": "q117", "lv": 2, "type": "因果", "theme": "室町から戦国へ", "items": ["kango", "shocho", "onin", "kaga"], "steps": ["足利義満の時代は幕府の力が強く、明との貿易も行われた。", "やがて村の自治が育ち、農民が団結して土一揆を起こすようになった。", "将軍のあとつぎ争いなどから応仁の乱が起き、幕府の力が弱まった。", "加賀では一向宗の信者が守護大名を倒し、自治を行った。"], "more": "戦国大名は家臣を城下町に集め、分国法で領国を治めた。", "ref": "茨城県・三重県の入試に、室町時代の出来事を並べる問題"},
+{"id": "q118", "lv": 2, "type": "年代", "theme": "仏教の広まり", "items": ["daibutsu", "saicho", "byodoin", "xavier"], "steps": ["見分け方：大仏は奈良時代の聖武天皇。", "最澄・空海は平安時代の初め。", "浄土信仰と平等院鳳凰堂は平安時代の中ごろ。", "ザビエルのキリスト教伝来は戦国時代。"], "more": "鎌倉時代には、親鸞（浄土真宗）や日蓮（日蓮宗）、道元（曹洞宗）などの新しい仏教が広まった。", "ref": "北海道の入試に、聖徳太子・国分寺・空海・一遍・ザビエル・禁教令を並べる問題"},
+{"id": "q119", "lv": 4, "type": "因果", "theme": "幕末の6年（月まで）", "items": ["tsusho", "sakuradamon", "namamugi", "choshu", "satsuei", "shimonoseki_bombard"], "steps": ["通商条約を朝廷の許可なしに結び、反対派を弾圧した井伊直弼が、桜田門外で暗殺された。", "攘夷の空気が高まる中、薩摩藩士がイギリス人を殺傷した。", "翌年5月、長州藩は下関で外国船を砲撃した。", "7月には生麦事件の報復で薩英戦争が起きた。", "翌年、4か国の艦隊が下関を攻撃し、攘夷は不可能だと明らかになった。"], "more": "1863年は5月に長州の砲撃、7月に薩英戦争。", "ref": "全国の入試問題集で、幕末の出来事を並べる形として出ている"},
+{"id": "q120", "lv": 3, "type": "年代", "theme": "戦後日本の国際社会への復帰", "items": ["sanfran", "un", "olympic", "banpaku", "okinawa"], "steps": ["見分け方：独立回復は1952年（条約は1951年）。", "国連加盟は日ソ共同宣言と同じ年。", "東京オリンピックは1964年。", "大阪万博は1970年。", "沖縄の復帰は1972年。"], "more": "東京オリンピックとアジアで初めての万博は、高度経済成長の象徴だった。", "ref": "高知県の入試に、東京オリンピック・沖縄の復帰などを並べる問題"},
+{"id": "q121", "lv": 1, "type": "年代", "theme": "日本の大きな地震", "items": ["kanto", "hanshin", "higashi"], "steps": ["見分け方：関東大震災は大正時代。", "阪神・淡路大震災は平成の初め。", "東日本大震災は2011年。"], "more": "関東大震災のあと、東京は区画整理が進んだ。", "ref": "教科書の流れにそった練習問題"},
+{"id": "q122", "lv": 1, "type": "因果", "theme": "鎌倉幕府の滅亡から室町幕府へ", "items": ["kamakura_end", "kenmu", "takauji"], "steps": ["鎌倉幕府がほろびると、後醍醐天皇は天皇中心の政治を始めた。", "武士の不満が高まり、足利尊氏が兵を挙げて新しい天皇を立て、征夷大将軍となった。"], "more": "後醍醐天皇は吉野に逃れ、南朝を開いた。", "ref": "三重県・茨城県の入試に、建武の新政を含む並べ替え"},
+{"id": "q123", "lv": 1, "type": "因果", "theme": "開国の始まり", "items": ["ahen", "perry", "washin"], "steps": ["清がアヘン戦争に敗れたことで、欧米の力が日本にも伝わった。", "ペリーは翌年また来て、日米和親条約を結ばせた。"], "more": "和親条約では下田と函館の2港を開いた。", "ref": "アジアの出来事と日本の対応を組み合わせる形は、群馬県・福島県などで見られる"},
+{"id": "q124", "lv": 1, "type": "年代", "theme": "飛鳥から奈良へ", "items": ["kenpo17", "taika", "heijo"], "steps": ["見分け方：十七条の憲法は聖徳太子。", "大化の改新は太子の死後、中大兄皇子と中臣鎌足。", "平城京は大宝律令の完成のあと。"], "more": "聖徳太子が建てた法隆寺は、現存する世界最古の木造建築。", "ref": "佐賀県2019年度入試に、大宝律令・冠位十二階と十七条の憲法・大化の改新を並べる問題があったと紹介されている"}
+]
+</script>
+
+<!-- ===== 語句データ =====
+  w: 語句  a: 別の書き方（本文でこの言い方も拾う）  r: 読み  d: 説明（答え合わせ前にも見せる）
+  f: 前後の流れ（答え合わせのあとに見せる）  e: 関係する出来事のid  s: 照合元（あれば） -->
+<script type="application/json" id="terms">
+[
+{"w": "金印", "r": "きんいん", "d": "中国の皇帝が、従った国の王に与えた金のはんこ。福岡県の志賀島で「漢委奴国王」と刻まれたものが見つかった。", "f": "中国の歴史書に日本（倭）が出てくる最初のころ。卑弥呼よりも前。", "e": ["kinin", "himiko"]},
+{"w": "卑弥呼", "r": "ひみこ", "d": "邪馬台国の女王。まじないで人々を治め、魏に使いを送って「親魏倭王」の称号を受けた。", "f": "奴国の金印（漢）→卑弥呼（魏）→倭王武（宋）。中国の王朝の順で覚える。", "e": ["himiko"]},
+{"w": "倭王武", "r": "わおうぶ", "d": "中国の歴史書に出てくる倭の5人の王の一人。ワカタケル大王（雄略天皇）と考えられている。", "f": "卑弥呼のあと、古墳時代。大和政権の力が九州から関東まで広がっていたころ。", "e": ["bu"]},
+{"w": "聖徳太子", "a": ["厩戸皇子"], "r": "しょうとくたいし", "d": "推古天皇を助け、蘇我馬子と協力して天皇中心の国づくりを進めた皇族。厩戸皇子（うまやどのおうじ）ともいう。", "f": "冠位十二階→十七条の憲法→遣隋使の順に政策を進めた。", "e": ["setsusho", "kani", "kenpo17", "kenzui"]},
+{"w": "冠位十二階", "r": "かんいじゅうにかい", "d": "家柄ではなく、才能や手がらで役人を取り立てるための制度。冠の色で位を表した。", "f": "十七条の憲法の前の年に定められた。「冠位が先、憲法があと」。", "e": ["kani", "kenpo17"]},
+{"w": "十七条の憲法", "r": "じゅうしちじょうのけんぽう", "d": "役人の心構えを示したきまり。仏教を敬うこと、天皇の命令に従うことなどを説いた。今の憲法とはちがい、国のしくみを定めたものではない。", "f": "冠位十二階の翌年。", "e": ["kenpo17"]},
+{"w": "遣隋使", "r": "けんずいし", "d": "中国の隋に送った使い。小野妹子が有名。隋の進んだ制度や文化を学び、対等な国交をめざした。", "f": "隋がほろびて唐ができると、遣唐使に変わる。", "e": ["kenzui", "kento1"]},
+{"w": "遣唐使", "r": "けんとうし", "d": "中国の唐に送った使い。留学生や僧も同行し、律令や仏教、文化を日本にもたらした。", "f": "初めて送ったのは630年。菅原道真の意見で894年に停止。", "e": ["kento1", "kentoend"]},
+{"w": "大化の改新", "r": "たいかのかいしん", "d": "中大兄皇子と中臣鎌足が蘇我氏を倒して始めた政治改革。土地と人民を国のものとする公地公民の方針を示した。", "f": "このあと白村江の戦い→壬申の乱→大宝律令と、律令国家づくりが進む。", "e": ["taika"]},
+{"w": "中大兄皇子", "r": "なかのおおえのおうじ", "d": "大化の改新の中心人物。のちの天智天皇。", "f": "白村江の敗戦のあと即位し、天智天皇となった。その死後に壬申の乱。", "e": ["taika", "hakuson", "jinshin"]},
+{"w": "公地公民", "r": "こうちこうみん", "d": "土地と人民を、豪族ではなく国（天皇）のものとする考え方。", "f": "大化の改新で示され、大宝律令で制度になった。墾田永年私財法でくずれていく。", "e": ["taika", "taiho", "konden"]},
+{"w": "白村江の戦い", "r": "はくすきのえのたたかい", "d": "百済を助けるため朝鮮半島に出兵した日本が、唐と新羅の連合軍に大敗した戦い。", "f": "敗戦後、唐・新羅の攻撃に備えて九州に防人や水城を置き、国づくりを急いだ。", "e": ["hakuson"]},
+{"w": "防人", "r": "さきもり", "d": "九州北部の守りについた兵士。おもに東国から送られた。", "f": "白村江の戦いの敗戦がきっかけ。", "e": ["hakuson"]},
+{"w": "壬申の乱", "r": "じんしんのらん", "d": "天智天皇の死後に起きた、天皇のあとつぎをめぐる争い。勝った大海人皇子が天武天皇となった。", "f": "天武天皇のもとで天皇の力が強まり、大宝律令の完成につながった。", "e": ["jinshin"]},
+{"w": "大宝律令", "r": "たいほうりつりょう", "d": "唐の法律にならってつくられた、刑罰（律）と政治のしくみ（令）のきまり。これで律令国家のしくみが整った。", "f": "大化の改新から始まった国づくりの到達点。このあと平城京に都を移す。", "e": ["taiho"]},
+{"w": "律令", "r": "りつりょう", "d": "律は刑罰のきまり、令は政治のしくみや税のきまり。律令にもとづいて政治を行う国を律令国家という。", "f": "大宝律令（701年）で整う。", "e": ["taiho"]},
+{"w": "口分田", "r": "くぶんでん", "d": "6歳以上の男女に国から貸し与えられた田。死ぬと国に返した（班田収授法）。", "f": "人口が増えて足りなくなり、三世一身法・墾田永年私財法が出された。", "e": ["taiho", "sanze", "konden"]},
+{"w": "租・庸・調", "r": "そ・よう・ちょう", "d": "律令の税。租は稲、調は地方の特産物、庸は労役の代わりの布。調と庸は自分で都まで運んだ。", "f": "重い負担から逃げる人が出て、口分田が荒れる原因になった。", "e": ["taiho"]},
+{"w": "平城京", "r": "へいじょうきょう", "d": "奈良につくられた都。唐の都・長安にならい、道路が碁盤の目のように通っていた。", "f": "平城京（奈良時代）→平安京（平安時代）。", "e": ["heijo", "heian"]},
+{"w": "三世一身法", "r": "さんぜいっしんのほう", "d": "新しく開いた土地を、3代のあいだ私有してよいとした法。", "f": "期限が来ると土地が荒れたので、20年後に墾田永年私財法が出された。", "e": ["sanze", "konden"]},
+{"w": "墾田永年私財法", "r": "こんでんえいねんしざいほう", "d": "新しく開いた土地を、いつまでも私有してよいとした法。", "f": "三世一身法のあと。貴族や寺社が私有地を広げ、これがのちの荘園になった。", "e": ["konden", "sanze"]},
+{"w": "荘園", "r": "しょうえん", "d": "貴族や寺社がもつ私有地。もとは開墾した土地から始まった。", "f": "墾田永年私財法から生まれ、鎌倉時代には地頭が置かれ、太閤検地で消えた。", "e": ["konden", "shugojito", "kenchi"]},
+{"w": "聖武天皇", "r": "しょうむてんのう", "d": "奈良時代の天皇。伝染病や反乱が続く中、仏教の力で国を守ろうとし、国分寺や東大寺の大仏をつくらせた。", "f": "墾田永年私財法を出したのも聖武天皇のとき。", "e": ["daibutsu", "konden"]},
+{"w": "平安京", "r": "へいあんきょう", "d": "桓武天皇が京都に移した都。以後、明治時代まで都は京都にあった。", "f": "平城京のあと。平安京に移って約400年が平安時代。", "e": ["heian"]},
+{"w": "征夷大将軍", "r": "せいいたいしょうぐん", "d": "もとは東北の蝦夷を従わせるための軍の総大将。鎌倉時代からは武士の政権（幕府）の長の地位になった。", "f": "坂上田村麻呂（平安）→源頼朝（鎌倉）→足利尊氏（室町）→徳川家康（江戸）。", "e": ["tamura", "yoritomo", "takauji", "edo"]},
+{"w": "蝦夷", "r": "えみし", "d": "古代、朝廷に従わなかった東北地方の人々を朝廷側が呼んだ名前。", "f": "桓武天皇が坂上田村麻呂を送り、アテルイらを降伏させた。", "e": ["tamura"]},
+{"w": "国風文化", "r": "こくふうぶんか", "d": "遣唐使の停止のあと栄えた、日本の風土や生活に合った貴族の文化。かな文字で書いた文学が生まれた。", "f": "遣唐使停止→『古今和歌集』『源氏物語』『枕草子』、平等院鳳凰堂。", "e": ["kentoend", "kokin", "byodoin"]},
+{"w": "かな文字", "r": "かなもじ", "d": "漢字をくずしたり一部をとったりしてつくった文字。ひらがなとカタカナ。", "f": "国風文化の中で広まり、『古今和歌集』などの文学を生んだ。", "e": ["kokin"]},
+{"w": "摂政", "r": "せっしょう", "d": "天皇が幼いときなどに、代わりに政治を行う役職。", "f": "聖徳太子も推古天皇の政治を助けた。藤原道長・頼通の時代に摂関政治が全盛。", "e": ["setsusho", "michinaga"]},
+{"w": "摂関政治", "r": "せっかんせいじ", "d": "藤原氏が娘を天皇のきさきにし、生まれた子を天皇に立てて、摂政や関白として権力をにぎった政治。", "f": "藤原道長・頼通のときが全盛。藤原氏と関係の薄い天皇が出ると弱まり、院政に代わった。", "e": ["michinaga", "byodoin", "insei"]},
+{"w": "浄土信仰", "r": "じょうどしんこう", "d": "阿弥陀仏を信じて念仏を唱え、死後に極楽浄土に生まれ変わることを願う信仰。", "f": "社会の不安が高まった平安時代の中ごろに広まり、平等院鳳凰堂がつくられた。", "e": ["byodoin"]},
+{"w": "院政", "r": "いんせい", "d": "天皇の位をゆずった上皇が、院（上皇の住まい）で政治を動かすこと。", "f": "摂関政治のあと。白河上皇が始めた。院政の中で天皇と上皇の対立が起き、保元の乱へ。", "e": ["insei", "hogen"]},
+{"w": "上皇", "r": "じょうこう", "d": "位をゆずった元の天皇。", "f": "白河上皇の院政、承久の乱の後鳥羽上皇。", "e": ["insei", "jokyu"]},
+{"w": "保元の乱", "r": "ほうげんのらん", "d": "天皇と上皇の対立に、藤原氏や源氏・平氏の武士が加わった争い。武士の力で決着した。", "f": "保元の乱→平治の乱→平清盛が太政大臣。", "e": ["hogen", "heiji", "kiyomori"]},
+{"w": "平治の乱", "r": "へいじのらん", "d": "保元の乱のあと、平清盛と源義朝が戦った争い。清盛が勝ち、頼朝は伊豆に流された。", "f": "保元の乱の3年後。このあと平氏の全盛期。", "e": ["heiji"]},
+{"w": "平清盛", "r": "たいらのきよもり", "d": "武士として初めて太政大臣となった平氏の中心人物。兵庫の港を整えて日宋貿易を進めた。", "f": "保元・平治の乱に勝ち残ったあと太政大臣に。死後まもなく壇ノ浦で平氏はほろびた。", "e": ["kiyomori", "dannoura"]},
+{"w": "日宋貿易", "r": "にっそうぼうえき", "d": "平清盛が進めた中国の宋との貿易。宋銭が大量に入ってきた。", "f": "平氏が政権をにぎった平安時代の終わりごろ。", "e": ["kiyomori"]},
+{"w": "守護", "r": "しゅご", "d": "源頼朝が国ごとに置いた役職。軍事や警察の仕事をした。室町時代には力をのばして守護大名になった。", "f": "壇ノ浦の戦いの後に地頭とともに置かれ、頼朝が征夷大将軍になる前からあった。", "e": ["shugojito"]},
+{"w": "地頭", "r": "じとう", "d": "源頼朝が荘園や公領に置いた役職。年貢の取り立てや土地の管理をした。", "f": "承久の乱のあと、朝廷側の領地にも新しく置かれ、幕府の支配が西日本に広がった。", "e": ["shugojito", "jokyu"]},
+{"w": "御家人", "r": "ごけにん", "d": "将軍と主従関係を結んだ武士。", "f": "御恩と奉公で将軍とつながった。元寇のあと恩賞が少なく生活が苦しくなり、幕府への不満が高まった。", "e": ["yoritomo", "tokusei"]},
+{"w": "御恩と奉公", "r": "ごおんとほうこう", "d": "将軍が御家人の領地を守り新しい領地を与える（御恩）かわりに、御家人は戦いで命がけで働く（奉公）関係。", "f": "土地でつながる関係なので、元寇で新しい土地が得られないとくずれ始めた。", "e": ["yoritomo", "bunei"]},
+{"w": "執権", "r": "しっけん", "d": "鎌倉幕府で将軍を補佐する役職。北条氏が代々つき、幕府の実権をにぎった（執権政治）。", "f": "北条泰時は御成敗式目を定め、北条時宗は元寇に対応した。", "e": ["goseibai", "bunei"]},
+{"w": "承久の乱", "r": "じょうきゅうのらん", "d": "後鳥羽上皇が鎌倉幕府を倒そうと兵を挙げたが、幕府軍に敗れた戦い。", "f": "このあと京都に六波羅探題を置き、幕府の支配が西日本にも広がった。御成敗式目はその11年後。", "e": ["jokyu", "goseibai"]},
+{"w": "六波羅探題", "r": "ろくはらたんだい", "d": "承久の乱のあと、朝廷を監視し西日本の御家人を取りしまるために京都に置かれた役所。", "f": "承久の乱の後にできたので、「六波羅探題」とあれば承久の乱より後と判断できる。", "e": ["jokyu"]},
+{"w": "御成敗式目", "a": ["貞永式目"], "r": "ごせいばいしきもく", "d": "北条泰時が定めた、武士の慣習をもとにした最初の武家の法律。裁判を公平に行う基準になった。", "f": "承久の乱で土地をめぐる争いが増えたため、そのあとにつくられた。", "e": ["goseibai", "jokyu"]},
+{"w": "元寇", "a": ["元軍", "文永の役", "弘安の役"], "r": "げんこう", "d": "モンゴル帝国（元）の軍が2度にわたり九州北部に攻めてきたこと。文永の役と弘安の役。", "f": "文永の役→石塁（防塁）を築く→弘安の役。防衛戦で恩賞の土地がなく、御家人が苦しんだ。", "e": ["bunei", "koan", "tokusei"]},
+{"w": "北条時宗", "r": "ほうじょうときむね", "d": "元寇のときの鎌倉幕府の執権。元の服属の要求を断った。", "f": "元寇（文永の役・弘安の役）に対応した。", "e": ["bunei", "koan"]},
+{"w": "徳政令", "r": "とくせいれい", "d": "借金の帳消しなどを命じる法令。鎌倉幕府は困った御家人を救うため永仁の徳政令を出した。", "f": "元寇のあと。かえって経済が混乱し、幕府への信用は下がった。室町時代には土一揆が徳政を求めた。", "e": ["tokusei", "shocho"]},
+{"w": "建武の新政", "r": "けんむのしんせい", "d": "鎌倉幕府がほろびたあと、後醍醐天皇が始めた天皇中心の政治。", "f": "公家を重んじたため武士の不満が高まり、足利尊氏がそむいて2年あまりでくずれた。", "e": ["kenmu", "takauji"]},
+{"w": "後醍醐天皇", "r": "ごだいごてんのう", "d": "鎌倉幕府を倒し、建武の新政を行った天皇。のちに吉野に移り南朝を開いた。", "f": "鎌倉幕府の滅亡→建武の新政→南北朝。", "e": ["kamakura_end", "kenmu", "takauji"]},
+{"w": "南北朝", "r": "なんぼくちょう", "d": "京都の北朝と吉野の南朝に朝廷が分かれて争った時代。約60年続いた。", "f": "足利尊氏が征夷大将軍になったころから、足利義満が統一するまで。", "e": ["takauji", "nanboku"]},
+{"w": "足利義満", "r": "あしかがよしみつ", "d": "室町幕府の3代将軍。南北朝を統一し、明との勘合貿易を始め、金閣を建てた。", "f": "南北朝の統一→金閣→勘合貿易。", "e": ["nanboku", "kinkaku", "kango"]},
+{"w": "勘合", "a": ["勘合貿易"], "r": "かんごう", "d": "明との貿易で使った合い札。正式な貿易船と倭寇（海賊）を区別するためのもの。", "f": "室町時代。足利義満が始めた。明銭が大量に輸入された。", "e": ["kango"]},
+{"w": "倭寇", "r": "わこう", "d": "朝鮮半島や中国の沿岸を荒らした海賊。", "f": "明は倭寇の取りしまりを求め、勘合貿易につながった。", "e": ["kango"]},
+{"w": "惣", "r": "そう", "d": "室町時代の村の自治のしくみ。村人が寄合で話し合い、おきてを決めた。", "f": "惣で団結した農民が、土一揆を起こすようになった。", "e": ["shocho"]},
+{"w": "土一揆", "r": "つちいっき", "d": "農民などが団結して、借金の帳消し（徳政）などを求めて立ち上がること。", "f": "正長の土一揆（室町時代）が有名。", "e": ["shocho"]},
+{"w": "馬借", "r": "ばしゃく", "d": "馬を使って物を運んだ運送業者。", "f": "正長の土一揆のきっかけになった。", "e": ["shocho"]},
+{"w": "応仁の乱", "r": "おうにんのらん", "d": "将軍のあとつぎ争いや有力な守護大名の対立から、京都を中心に11年続いた戦乱。", "f": "このあと幕府の力が弱まり、下剋上の戦国時代へ。山城国一揆・加賀の一向一揆はこの後。", "e": ["onin", "yamashiro", "kaga"]},
+{"w": "下剋上", "r": "げこくじょう", "d": "身分の下の者が、実力で上の者を倒して地位をうばうこと。", "f": "応仁の乱のあとの戦国時代に広まった。", "e": ["onin"]},
+{"w": "守護大名", "r": "しゅごだいみょう", "d": "室町時代、国の支配を強めて領主のようになった守護。", "f": "応仁の乱のあと、多くは家臣などに倒され、戦国大名に代わった。", "e": ["yamashiro", "kaga"]},
+{"w": "一向一揆", "r": "いっこういっき", "d": "浄土真宗（一向宗）の信者たちが団結して起こした一揆。", "f": "加賀の一向一揆は守護大名を倒し、約100年自治を続けた。", "e": ["kaga"]},
+{"w": "鉄砲", "r": "てっぽう", "d": "種子島に流れ着いたポルトガル人が伝えた火縄銃。堺や国友などで大量につくられた。", "f": "伝来→長篠の戦いで大量に使われる→戦い方や城づくりが変わる。", "e": ["teppo", "nagashino"]},
+{"w": "イエズス会", "r": "いえずすかい", "d": "宗教改革に対抗して、カトリックの立て直しと海外への布教を進めた修道会。ザビエルもその一員。", "f": "ルターの宗教改革→イエズス会の結成→ザビエルの来日。", "e": ["luther", "xavier"]},
+{"w": "キリシタン", "a": ["キリシタン大名"], "r": "きりしたん", "d": "キリスト教の信者。大名で信者になった者をキリシタン大名という。", "f": "ザビエルの来日から増えたが、秀吉・江戸幕府の禁教で取りしまられた。", "e": ["xavier", "bateren", "shimabara"]},
+{"w": "楽市・楽座", "r": "らくいち・らくざ", "d": "市場の税を免除し、座（商人の同業組合）の特権をなくして、だれでも自由に商売できるようにした政策。", "f": "織田信長が安土城の城下などで行った。", "e": ["muromachi_end"]},
+{"w": "太閤検地", "a": ["検地"], "r": "たいこうけんち", "d": "豊臣秀吉が全国の田畑の広さやよしあしを調べ、収穫量を石高で表した調査。耕作者を検地帳に登録した。", "f": "検地と刀狩で兵農分離が進み、荘園のしくみは消えた。", "e": ["kenchi", "katanagari"]},
+{"w": "刀狩", "r": "かたながり", "d": "豊臣秀吉が農民から刀や鉄砲などの武器を取り上げた政策。一揆を防ぐねらいがあった。", "f": "太閤検地とあわせて兵農分離が進んだ。", "e": ["katanagari", "kenchi"]},
+{"w": "兵農分離", "r": "へいのうぶんり", "d": "武士と農民の身分をはっきり分けること。", "f": "太閤検地と刀狩で進み、江戸時代の身分制度のもとになった。", "e": ["kenchi", "katanagari"]},
+{"w": "バテレン追放令", "r": "ばてれんついほうれい", "d": "豊臣秀吉が宣教師（バテレン）を国外に追放すると命じた法令。", "f": "九州平定のあと。ただし南蛮貿易は認めたので、禁教は徹底しなかった。", "e": ["bateren"]},
+{"w": "関ヶ原の戦い", "r": "せきがはらのたたかい", "d": "徳川家康の東軍と、石田三成らの西軍が戦った「天下分け目の戦い」。", "f": "家康が勝ち、3年後に征夷大将軍となって江戸幕府を開いた。", "e": ["sekigahara", "edo"]},
+{"w": "武家諸法度", "r": "ぶけしょはっと", "d": "江戸幕府が大名を取りしまるために定めたきまり。城の修理や大名どうしの結婚を許可制にした。", "f": "大阪の陣で豊臣氏がほろんだ年に出された。のちに家光が参勤交代を加えた。", "e": ["bukeshohatto", "sankin"]},
+{"w": "参勤交代", "r": "さんきんこうたい", "d": "大名に、1年おきに江戸と領地を行き来させた制度。妻子は江戸に住まわせた。", "f": "3代将軍徳川家光が武家諸法度に加えて制度化した。", "e": ["sankin"]},
+{"w": "島原・天草一揆", "r": "しまばら・あまくさいっき", "d": "重い年貢とキリスト教の取りしまりに苦しんだ人々が、天草四郎（益田時貞）を中心に起こした一揆。", "f": "この一揆のあと、幕府はポルトガル船の来航を禁止し、出島にオランダ商館を移した。", "e": ["shimabara", "portugal", "dejima"]},
+{"w": "鎖国", "r": "さこく", "d": "江戸幕府がキリスト教を禁じ、貿易と外交を幕府の管理下に置いた体制。長崎でオランダ・中国と貿易した。", "f": "島原・天草一揆→ポルトガル船の来航禁止→出島へオランダ商館を移す、で完成。", "e": ["shimabara", "portugal", "dejima"]},
+{"w": "出島", "r": "でじま", "d": "長崎につくられた扇形の人工の島。オランダ商館が置かれた。", "f": "もとはポルトガル人を住まわせるためにつくった。ポルトガル船禁止のあと、平戸のオランダ商館をここへ移した。", "e": ["dejima", "portugal"]},
+{"w": "朝鮮通信使", "r": "ちょうせんつうしんし", "d": "江戸時代、将軍の代がわりなどに朝鮮から来た使節。", "f": "秀吉の朝鮮出兵で断絶した国交を、江戸幕府が対馬藩を通じて回復した。", "e": ["bunroku"]},
+{"w": "享保の改革", "r": "きょうほうのかいかく", "d": "8代将軍徳川吉宗の改革。新田開発、上げ米の制、目安箱の設置、公事方御定書の制定などを行った。", "f": "享保→（田沼意次の政治）→寛政→天保の順。", "e": ["kyoho", "kujikata"]},
+{"w": "目安箱", "r": "めやすばこ", "d": "庶民の意見を聞くために徳川吉宗が置いた投書箱。", "f": "享保の改革。", "e": ["kyoho"]},
+{"w": "公事方御定書", "r": "くじかたおさだめがき", "d": "裁判や刑罰の基準を定めた法。", "f": "享保の改革で徳川吉宗がつくらせた。", "e": ["kujikata", "kyoho"]},
+{"w": "株仲間", "r": "かぶなかま", "d": "江戸時代の商人や職人の同業組合。営業を独占する権利をもった。", "f": "田沼意次は税をとるため奨励。天保の改革では物価を上げる原因とされ、水野忠邦が解散させた。", "e": ["tanuma", "tenpo"]},
+{"w": "田沼意次", "r": "たぬまおきつぐ", "d": "老中として商業を重んじる政治を進めた。株仲間の奨励、長崎貿易の拡大、印旛沼の干拓などを行った。", "f": "享保の改革のあと、寛政の改革の前。わいろ政治と批判され、天明のききんの中で失脚した。", "e": ["tanuma"]},
+{"w": "寛政の改革", "r": "かんせいのかいかく", "d": "老中・松平定信の改革。農村の立て直し、ききんへの備え、倹約、旗本・御家人の借金の帳消しなどを行った。", "f": "田沼意次の政治への反発から始まった。", "e": ["kansei", "tanuma"]},
+{"w": "天保の改革", "r": "てんぽうのかいかく", "d": "老中・水野忠邦の改革。倹約令、株仲間の解散、江戸に出た農民を村に帰す人返しの法などを行った。", "f": "大塩平八郎の乱やアヘン戦争のあと。きびしすぎて2年あまりで失敗した。", "e": ["tenpo", "oshio"]},
+{"w": "蘭学", "r": "らんがく", "d": "オランダ語の書物を通じて、ヨーロッパの医学や天文学などを学ぶ学問。", "f": "徳川吉宗が洋書の輸入をゆるめたことで広まり、『解体新書』が出された。", "e": ["kaitai"]},
+{"w": "異国船打払令", "r": "いこくせんうちはらいれい", "d": "日本に近づく外国船を、ためらわずに砲撃して追い払えと命じた法令。", "f": "アヘン戦争で清が敗れたことを知った幕府は、1842年に燃料や水を与える方針（薪水給与令）に変えた。", "e": ["ikokusen", "ahen"]},
+{"w": "大塩平八郎", "r": "おおしおへいはちろう", "d": "大阪町奉行所の元役人の学者。天保のききんで苦しむ人々を救おうとして反乱を起こした。", "f": "元役人の反乱は幕府に大きな衝撃を与え、天保の改革につながった。", "e": ["oshio", "tenpo"]},
+{"w": "日米和親条約", "r": "にちべいわしんじょうやく", "d": "ペリーの再来航で結んだ条約。下田と函館を開き、アメリカ船に燃料や食料を与えることにした。", "f": "ペリー来航の翌年。このときは貿易は始まっていない。", "e": ["washin", "perry"]},
+{"w": "日米修好通商条約", "r": "にちべいしゅうこうつうしょうじょうやく", "d": "アメリカとの間で貿易を始めた条約。函館・神奈川（横浜）・長崎・新潟・兵庫（神戸）を開いた。領事裁判権を認め、関税自主権がない不平等条約だった。", "f": "大老井伊直弼が朝廷の許可なしに結び、反対派を弾圧（安政の大獄）→桜田門外の変。", "e": ["tsusho", "sakuradamon"]},
+{"w": "領事裁判権", "a": ["治外法権"], "r": "りょうじさいばんけん", "d": "日本で罪をおかした外国人を、日本の法律ではなくその国の領事が裁く権利。", "f": "日米修好通商条約で認め、陸奥宗光が1894年に撤廃に成功した。", "e": ["tsusho", "ryoji"]},
+{"w": "関税自主権", "r": "かんぜいじしゅけん", "d": "輸入品にかける税（関税）の率を、自分の国で自由に決める権利。", "f": "日米修好通商条約で認められず、小村寿太郎が1911年に完全に回復した。", "e": ["tsusho", "kanzei"]},
+{"w": "不平等条約", "r": "ふびょうどうじょうやく", "d": "領事裁判権を認め、関税自主権がないなど、日本に不利な条約。", "f": "条約改正は、領事裁判権の撤廃（1894）→関税自主権の回復（1911）の順。", "e": ["tsusho", "ryoji", "kanzei"]},
+{"w": "安政の大獄", "r": "あんせいのたいごく", "d": "井伊直弼が、条約に反対する大名や公家、武士を処罰した事件。吉田松陰らが処刑された。", "f": "日米修好通商条約→安政の大獄→桜田門外の変。", "e": ["tsusho", "sakuradamon"]},
+{"w": "攘夷", "a": ["尊王攘夷"], "r": "じょうい", "d": "外国人を追い払おうという考え。天皇を尊ぶ尊王論と結びついて尊王攘夷運動になった。", "f": "長州藩の外国船砲撃→4か国艦隊の反撃で、攘夷は無理だとわかり倒幕へ。", "e": ["choshu", "shimonoseki_bombard"]},
+{"w": "薩長同盟", "r": "さっちょうどうめい", "d": "坂本龍馬らの仲立ちで、薩摩藩と長州藩が倒幕のために結んだ同盟。", "f": "どちらの藩も外国との戦いで攘夷の難しさを知ったあとに結ばれた。", "e": ["satcho"]},
+{"w": "大政奉還", "r": "たいせいほうかん", "d": "15代将軍徳川慶喜が、政権を朝廷に返したこと。", "f": "このあと王政復古の大号令が出され、戊辰戦争が起こった。", "e": ["taisei", "boshin"]},
+{"w": "王政復古の大号令", "r": "おうせいふっこのだいごうれい", "d": "天皇中心の政治にもどすことを宣言したもの。幕府は廃止された。", "f": "大政奉還と同じ年の12月。", "e": ["taisei"]},
+{"w": "戊辰戦争", "r": "ぼしんせんそう", "d": "旧幕府軍と新政府軍の戦い。京都の鳥羽・伏見から始まり、函館の五稜郭で終わった。", "f": "大政奉還のあと。戦争中に五箇条の御誓文が出された。", "e": ["boshin", "gokajo"]},
+{"w": "五箇条の御誓文", "a": ["五箇条"], "r": "ごかじょうのごせいもん", "d": "明治天皇が神にちかう形で出した、新しい政治の方針。会議を開いてみんなの意見を聞くことなどを示した。", "f": "翌日、人々の心得として五榜の掲示が出された。", "e": ["gokajo", "gobo"]},
+{"w": "五榜の掲示", "r": "ごぼうのけいじ", "d": "人々の守るべきことを示した高札。キリスト教の禁止など、江戸時代の方針を引きついだ内容だった。", "f": "欧米の抗議で、1873年に禁教の高札は撤去された。", "e": ["gobo"]},
+{"w": "版籍奉還", "r": "はんせきほうかん", "d": "大名がもっていた土地（版）と人民（籍）を天皇に返させたこと。", "f": "元の大名がそのまま政治をしたので、2年後に廃藩置県を行った。", "e": ["hanseki", "haihan"]},
+{"w": "廃藩置県", "r": "はいはんちけん", "d": "藩を廃止して府と県を置き、中央から府知事・県令を送ったこと。", "f": "版籍奉還のあと。これで中央集権の体制ができた。", "e": ["haihan", "hanseki"]},
+{"w": "中央集権", "r": "ちゅうおうしゅうけん", "d": "政治の権力を中央の政府に集めるしくみ。", "f": "版籍奉還→廃藩置県で、明治政府は中央集権の国家をつくった。", "e": ["haihan"]},
+{"w": "富国強兵", "r": "ふこくきょうへい", "d": "国を豊かにして、強い軍隊をもとうとする明治政府の方針。", "f": "学制・徴兵令・地租改正の三大改革や殖産興業で進めた。", "e": ["gakusei", "chohei", "chiso"]},
+{"w": "学制", "r": "がくせい", "d": "全国に小学校をつくり、6歳以上の男女に教育を受けさせることを定めた制度。", "f": "学制（1872）→徴兵令（1873年1月）→地租改正（1873年7月）。", "e": ["gakusei"]},
+{"w": "徴兵令", "r": "ちょうへいれい", "d": "満20歳以上の男子に兵役を義務づけた法令。", "f": "学制の翌年。働き手を取られるため反対の一揆も起きた。", "e": ["chohei"]},
+{"w": "地租改正", "r": "ちそかいせい", "d": "土地の値段（地価）を決め、その3％を土地の所有者に現金で納めさせた改革。", "f": "国の収入が安定した。負担が重く反対一揆が起き、1877年に2.5％に下げた。", "e": ["chiso"]},
+{"w": "岩倉使節団", "r": "いわくらしせつだん", "d": "岩倉具視を大使に、大久保利通・木戸孝允・伊藤博文らが欧米を回った使節団。", "f": "条約改正の予備交渉は失敗したが、欧米の制度や産業を学び、国内の改革を優先した。", "e": ["iwakura"]},
+{"w": "自由民権運動", "r": "じゆうみんけんうんどう", "d": "国会を開き、国民を政治に参加させることを求めた運動。", "f": "民撰議院設立の建白書→西南戦争後に言論中心の運動に→国会期成同盟→国会開設の勅諭。", "e": ["minsen", "kiseidomei", "chokuyu"]},
+{"w": "民撰議院設立の建白書", "a": ["民撰議院"], "r": "みんせんぎいんせつりつのけんぱくしょ", "d": "板垣退助らが、国民が選んだ議員による議会を開くよう政府に求めた意見書。", "f": "自由民権運動の始まり。", "e": ["minsen"]},
+{"w": "西南戦争", "r": "せいなんせんそう", "d": "鹿児島の士族が西郷隆盛を中心に起こした、最大で最後の士族の反乱。", "f": "徴兵制の政府軍に敗れ、以後は政府への批判が武力から言論に移った。", "e": ["seinan"]},
+{"w": "士族", "r": "しぞく", "d": "明治時代、元の武士に与えられた身分。", "f": "刀を差すことを禁止され、収入も減って不満を高め、西南戦争などの反乱を起こした。", "e": ["seinan"]},
+{"w": "国会期成同盟", "r": "こっかいきせいどうめい", "d": "全国の自由民権運動の代表が大阪に集まって結成した団体。国会の開設を求めた。", "f": "この翌年、政府は国会開設の勅諭を出した。", "e": ["kiseidomei", "chokuyu"]},
+{"w": "内閣制度", "r": "ないかくせいど", "d": "総理大臣と各大臣が政治を進める制度。初代内閣総理大臣は伊藤博文。", "f": "大日本帝国憲法の発布より前にできた。", "e": ["naikaku", "kenpo"]},
+{"w": "大日本帝国憲法", "r": "だいにっぽんていこくけんぽう", "d": "天皇が国民に与える形で発布された憲法。主権は天皇にあり、君主の権力が強いドイツ（プロイセン）の憲法を参考にした。", "f": "内閣制度→憲法発布→第1回帝国議会。", "e": ["kenpo", "gikai"]},
+{"w": "帝国議会", "r": "ていこくぎかい", "d": "大日本帝国憲法のもとでの議会。選挙で選ぶ衆議院と、皇族や華族などからなる貴族院の二院制。", "f": "第1回の選挙権は、直接国税15円以上を納める満25歳以上の男子だけだった。", "e": ["gikai"]},
+{"w": "琉球処分", "r": "りゅうきゅうしょぶん", "d": "明治政府が琉球王国を琉球藩とし、のちに廃止して沖縄県を置いたこと。", "f": "江戸時代は薩摩藩の支配と中国への朝貢を両方していた。", "e": ["ryukyu", "satsuma_ryukyu"]},
+{"w": "甲午農民戦争", "a": ["東学党の乱"], "r": "こうごのうみんせんそう", "d": "朝鮮で、外国の勢力を追い出し政治の改革を求めて農民が起こした反乱。", "f": "反乱をしずめるため清と日本が朝鮮に出兵し、日清戦争につながった。", "e": ["koko", "nisshin"]},
+{"w": "日清戦争", "r": "にっしんせんそう", "d": "朝鮮をめぐって日本と清が戦った戦争。日本が勝ち、下関条約を結んだ。", "f": "甲午農民戦争→日清戦争→下関条約→三国干渉。", "e": ["nisshin", "shimonoseki"]},
+{"w": "下関条約", "r": "しものせきじょうやく", "d": "日清戦争の講和条約。清は朝鮮の独立を認め、遼東半島・台湾などを日本にゆずり、多額の賠償金を払った。", "f": "直後に三国干渉で遼東半島を清に返した。賠償金の一部で八幡製鉄所を建てた。", "e": ["shimonoseki", "sankan", "yawata"]},
+{"w": "三国干渉", "r": "さんごくかんしょう", "d": "ロシア・ドイツ・フランスが、遼東半島を清に返すよう日本に求めたこと。", "f": "日本ではロシアへの反感が高まり、日英同盟→日露戦争につながった。", "e": ["sankan", "nichiei"]},
+{"w": "日英同盟", "r": "にちえいどうめい", "d": "ロシアの南下に対抗するため、日本とイギリスが結んだ同盟。", "f": "日露戦争の2年前に結ばれ、第一次大戦への参戦理由にもなった。ワシントン会議で解消された。", "e": ["nichiei", "nichiro", "ww1", "washington"]},
+{"w": "日露戦争", "r": "にちろせんそう", "d": "満州と朝鮮をめぐって日本とロシアが戦った戦争。", "f": "日英同盟→日露戦争→ポーツマス条約→韓国併合・満鉄。", "e": ["nichiro", "portsmouth"]},
+{"w": "ポーツマス条約", "r": "ぽーつますじょうやく", "d": "日露戦争の講和条約。アメリカの仲立ちで結ばれ、日本は韓国での優越権、南満州の鉄道の権利、樺太の南半分などを得た。", "f": "賠償金がとれず、国民の不満から日比谷焼き打ち事件が起きた。", "e": ["portsmouth", "mantetsu"]},
+{"w": "日比谷焼き打ち事件", "a": ["日比谷焼き打ち"], "r": "ひびややきうちじけん", "d": "賠償金のないポーツマス条約に反対する人々が、東京の日比谷で暴動を起こした事件。", "f": "日露戦争の講和のとき。", "e": ["portsmouth"]},
+{"w": "南満州鉄道", "a": ["満鉄"], "r": "みなみまんしゅうてつどう", "d": "日本がポーツマス条約で得た鉄道を経営するためにつくった会社。満州進出の中心になった。", "f": "ポーツマス条約の翌年。のちに満州事変の柳条湖事件はこの鉄道の線路で起きた。", "e": ["mantetsu", "manshu"]},
+{"w": "韓国併合", "r": "かんこくへいごう", "d": "日本が韓国を植民地にしたこと。朝鮮総督府を置いて支配した。", "f": "日露戦争のあと、韓国統監府を置いて保護国化し、のちに併合した。", "e": ["heigo"]},
+{"w": "小村寿太郎", "r": "こむらじゅたろう", "d": "外務大臣としてポーツマス条約を結び、関税自主権の回復を果たした。", "f": "領事裁判権の撤廃は陸奥宗光、関税自主権の回復は小村寿太郎。", "e": ["portsmouth", "kanzei"]},
+{"w": "陸奥宗光", "r": "むつむねみつ", "d": "外務大臣として、イギリスとの間で領事裁判権の撤廃に成功した。", "f": "日清戦争の直前。", "e": ["ryoji"]},
+{"w": "辛亥革命", "r": "しんがいかくめい", "d": "孫文らが清を倒そうとして起こした革命。翌年、中華民国が成立した。", "f": "日清戦争で清が弱ったあと。", "e": ["shingai", "chuka"]},
+{"w": "孫文", "r": "そんぶん", "d": "三民主義（民族・民権・民生）を唱えた中国の革命家。中華民国の臨時大総統。", "f": "辛亥革命の中心人物。", "e": ["shingai", "chuka"]},
+{"w": "第一次世界大戦", "r": "だいいちじせかいたいせん", "d": "ドイツなどの同盟国と、イギリス・フランス・ロシアなどの連合国が戦った戦争。日本は日英同盟を理由に連合国側で参戦した。", "f": "大戦中に二十一か条の要求・ロシア革命。戦後にベルサイユ条約・国際連盟。", "e": ["ww1", "t21", "versailles"]},
+{"w": "二十一か条の要求", "a": ["二十一か条"], "r": "にじゅういっかじょうのようきゅう", "d": "日本が中国に、山東省のドイツの権益を引きつぐことなどを求めた要求。", "f": "大戦中に出し、戦後に取り消されなかったため五・四運動が起きた。", "e": ["t21", "goshi"]},
+{"w": "大戦景気", "r": "たいせんけいき", "d": "第一次世界大戦中、ヨーロッパの輸出が止まったアジアなどへの輸出がのびて起きた好景気。", "f": "成金が生まれる一方、物価が上がって米騒動につながった。", "e": ["ww1", "komesodo"]},
+{"w": "ロシア革命", "r": "ろしあかくめい", "d": "ロシアで皇帝が退位し、レーニンの指導で世界初の社会主義の政府ができた革命。", "f": "革命の広がりをおそれた日本などはシベリアに出兵した。のちにソ連が成立。", "e": ["russian", "siberia", "ussr"]},
+{"w": "シベリア出兵", "r": "しべりあしゅっぺい", "d": "ロシア革命に干渉するため、日本・アメリカなどがシベリアに軍を送ったこと。", "f": "出兵を見こした米の買いしめで米価が上がり、米騒動が起きた。", "e": ["siberia", "komesodo"]},
+{"w": "米騒動", "r": "こめそうどう", "d": "米の値段が急に上がり、富山県の漁村の主婦たちから始まって全国に広がった暴動。", "f": "米騒動で内閣がたおれ、原敬の本格的な政党内閣ができた。", "e": ["komesodo", "hara"]},
+{"w": "政党内閣", "r": "せいとうないかく", "d": "議会で多数をしめる政党の党員で大臣の多くを組織する内閣。", "f": "原敬が初めての本格的な政党内閣をつくった。五・一五事件で政党内閣の時代は終わった。", "e": ["hara", "goichigo"]},
+{"w": "原敬", "r": "はらたかし", "d": "立憲政友会の総裁。大臣の大部分を政党員で組織する本格的な政党内閣をつくった。", "f": "米騒動のあと。", "e": ["hara"]},
+{"w": "民族自決", "r": "みんぞくじけつ", "d": "それぞれの民族が、自分たちのことを自分たちで決めるべきだという考え。アメリカのウィルソン大統領が唱えた。", "f": "第一次大戦後、朝鮮の三・一独立運動などに影響した。", "e": ["sanichi"]},
+{"w": "三・一独立運動", "r": "さん・いちどくりつうんどう", "d": "日本の植民地支配からの独立を求めて朝鮮各地に広がった運動。", "f": "民族自決の考えが広まる中で起きた。同じ年に中国で五・四運動。", "e": ["sanichi", "goshi"]},
+{"w": "五・四運動", "r": "ご・しうんどう", "d": "二十一か条の要求の取り消しが認められなかったことに反発して、中国で起きた反日・反帝国主義の運動。", "f": "三・一独立運動の2か月後。", "e": ["goshi"]},
+{"w": "ベルサイユ条約", "r": "べるさいゆじょうやく", "d": "第一次世界大戦の講和条約。ドイツは植民地を失い、多額の賠償金を課された。", "f": "この講和会議での提案から国際連盟が生まれた。", "e": ["versailles", "renmei"]},
+{"w": "国際連盟", "r": "こくさいれんめい", "d": "世界の平和を守るためにつくられた国際組織。日本は常任理事国だった。アメリカは議会の反対で加盟しなかった。", "f": "満州国が認められず、日本は1933年に脱退を通告した。", "e": ["renmei", "dattai"]},
+{"w": "ワシントン会議", "r": "わしんとんかいぎ", "d": "アメリカのワシントンで開かれた、海軍の軍備制限やアジア・太平洋の問題を話し合う国際会議。", "f": "四か国条約が結ばれ、日英同盟は解消された。", "e": ["washington", "nichiei"]},
+{"w": "普通選挙法", "r": "ふつうせんきょほう", "d": "納税額による制限をなくし、満25歳以上のすべての男子に選挙権を与えた法律。", "f": "同じ年に治安維持法が成立した。", "e": ["futsu"]},
+{"w": "治安維持法", "r": "ちあんいじほう", "d": "共産主義などの運動を取りしまるための法律。", "f": "普通選挙法と同じ年。ロシア革命後の社会主義の広がりを警戒した。", "e": ["futsu", "russian"]},
+{"w": "世界恐慌", "r": "せかいきょうこう", "d": "アメリカのニューヨークで株価が大暴落したことから世界に広がった不景気。", "f": "日本も昭和恐慌になり、満州に活路を求める動きが強まった。", "e": ["kyoko", "manshu"]},
+{"w": "満州事変", "r": "まんしゅうじへん", "d": "日本の関東軍が南満州鉄道の線路を爆破した柳条湖事件をきっかけに、満州の大部分を占領した出来事。", "f": "翌年に満州国→国際連盟が認めず、日本は脱退。", "e": ["manshu", "manshukoku", "dattai"]},
+{"w": "柳条湖事件", "r": "りゅうじょうこじけん", "d": "関東軍が南満州鉄道の線路を爆破し、中国軍のしわざとした事件。", "f": "満州事変のきっかけ。盧溝橋事件（日中戦争のきっかけ）と区別する。", "e": ["manshu"]},
+{"w": "満州国", "r": "まんしゅうこく", "d": "日本が満州につくった国。清の最後の皇帝溥儀を元首としたが、実際は日本が支配した。", "f": "満州事変の翌年。これを承認しなかった犬養毅首相は五・一五事件で暗殺された。", "e": ["manshukoku", "goichigo"]},
+{"w": "リットン調査団", "r": "りっとんちょうさだん", "d": "国際連盟が満州事変を調べるために送った調査団。", "f": "その報告をもとに連盟は満州国を認めず、日本は脱退した。", "e": ["dattai"]},
+{"w": "五・一五事件", "r": "ご・いちごじけん", "d": "海軍の青年将校らが首相官邸をおそい、犬養毅首相を暗殺した事件。", "f": "これで政党内閣の時代が終わった。二・二六事件（陸軍）と区別する。", "e": ["goichigo", "niniroku"]},
+{"w": "二・二六事件", "r": "に・にろくじけん", "d": "陸軍の青年将校らが大臣などを殺傷し、東京の中心部を占拠した事件。", "f": "五・一五事件のあと。このあと軍部の政治への発言力がさらに強まった。", "e": ["niniroku"]},
+{"w": "盧溝橋事件", "r": "ろこうきょうじけん", "d": "北京の郊外で日本軍と中国軍が衝突した事件。", "f": "日中戦争のきっかけ。柳条湖事件（満州事変）より後。", "e": ["nicchu"]},
+{"w": "日中戦争", "r": "にっちゅうせんそう", "d": "盧溝橋事件から始まった日本と中国の全面的な戦争。", "f": "長引いたため、国家総動員法で国民や物資を動員した。", "e": ["nicchu", "sodoin"]},
+{"w": "国家総動員法", "r": "こっかそうどういんほう", "d": "政府が議会の承認なしに、国民や物資を戦争に動員できるようにした法律。", "f": "日中戦争が長引く中で制定。", "e": ["sodoin"]},
+{"w": "第二次世界大戦", "r": "だいにじせかいたいせん", "d": "ドイツのポーランド侵攻から始まった戦争。日本・ドイツ・イタリアなどの枢軸国と、連合国が戦った。", "f": "日中戦争より後に始まった。日本が加わる太平洋戦争はさらに2年後。", "e": ["ww2", "taiheiyo"]},
+{"w": "日独伊三国同盟", "a": ["三国同盟"], "r": "にちどくいさんごくどうめい", "d": "日本・ドイツ・イタリアが結んだ軍事同盟。", "f": "三国干渉（明治）・三国協商とまちがえやすい。同じ年に大政翼賛会。", "e": ["sangoku", "yokusan"]},
+{"w": "大政翼賛会", "r": "たいせいよくさんかい", "d": "政党を解散してまとめた、戦争に協力するための組織。", "f": "三国同盟と同じ年。", "e": ["yokusan"]},
+{"w": "日ソ中立条約", "r": "にっそちゅうりつじょうやく", "d": "日本とソ連がおたがいに攻めないことを約束した条約。", "f": "北の安全を確保して南へ進むために結んだ。太平洋戦争の8か月前。ソ連は1945年8月に条約を破って参戦した。", "e": ["nisso", "taiheiyo"]},
+{"w": "太平洋戦争", "r": "たいへいようせんそう", "d": "日本がハワイの真珠湾を攻撃し、マレー半島に上陸して始まった、アメリカ・イギリスなどとの戦争。", "f": "日ソ中立条約→アメリカの石油輸出禁止→開戦。", "e": ["taiheiyo"]},
+{"w": "沖縄戦", "r": "おきなわせん", "d": "アメリカ軍が沖縄に上陸して行われた地上戦。多くの住民が犠牲になった。", "f": "原爆投下・ポツダム宣言受諾より前。", "e": ["okinawasen"]},
+{"w": "ポツダム宣言", "r": "ぽつだむせんげん", "d": "アメリカ・イギリス・中国の名で、日本に無条件降伏を求めた宣言。", "f": "原爆投下とソ連の参戦のあと、日本は受け入れて降伏した。", "e": ["potsdam", "genbaku"]},
+{"w": "GHQ", "r": "じーえいちきゅー", "d": "連合国軍最高司令官総司令部。マッカーサーを最高司令官とし、日本を占領して民主化を進めた。", "f": "財閥解体・農地改革・日本国憲法の制定などを指示した。", "e": ["noji", "koufu"]},
+{"w": "農地改革", "r": "のうちかいかく", "d": "政府が地主の農地を買い上げ、小作人に安く売りわたした改革。", "f": "自作農が大きく増えた。", "e": ["noji"]},
+{"w": "日本国憲法", "r": "にほんこくけんぽう", "d": "国民主権・基本的人権の尊重・平和主義を三つの基本原理とする憲法。", "f": "1946年11月3日に公布、1947年5月3日に施行。", "e": ["koufu"]},
+{"w": "冷戦", "r": "れいせん", "d": "アメリカを中心とする資本主義の国々と、ソ連を中心とする社会主義の国々の、直接戦わない対立。", "f": "朝鮮戦争は冷戦の中で起きた。ベルリンの壁の崩壊→ソ連解体で終わった。", "e": ["korea", "berlin", "soren"]},
+{"w": "朝鮮戦争", "r": "ちょうせんせんそう", "d": "北朝鮮と韓国の戦争。北朝鮮を中国が、韓国をアメリカ中心の国連軍が支援した。", "f": "日本は特需景気になり、警察予備隊がつくられた。アメリカは日本の独立を急いだ。", "e": ["korea", "sanfran"]},
+{"w": "特需", "r": "とくじゅ", "d": "朝鮮戦争で、アメリカ軍が日本から大量に物資を買ったことによる好景気（特需景気）。", "f": "日本経済の復興が早まり、高度経済成長へつながった。", "e": ["korea"]},
+{"w": "警察予備隊", "r": "けいさつよびたい", "d": "朝鮮戦争のときGHQの指示でつくられた組織。のちに保安隊、自衛隊になった。", "f": "朝鮮戦争が始まった年。", "e": ["korea"]},
+{"w": "サンフランシスコ平和条約", "r": "さんふらんしすこへいわじょうやく", "d": "日本が連合国48か国と結んだ講和条約。翌年に発効し、日本は独立を回復した。", "f": "同じ日に日米安全保障条約を結んだ。ソ連などは調印しなかった。", "e": ["sanfran"]},
+{"w": "日米安全保障条約", "a": ["安保"], "r": "にちべいあんぜんほしょうじょうやく", "d": "独立後もアメリカ軍が日本に残ることなどを定めた条約。", "f": "サンフランシスコ平和条約と同じ日に結ばれ、1960年に改定された（安保闘争）。", "e": ["sanfran", "anpo"]},
+{"w": "日ソ共同宣言", "r": "にっそきょうどうせんげん", "d": "日本とソ連が戦争状態を終わらせ、国交を回復した宣言。", "f": "これでソ連が反対しなくなり、同じ年に日本は国際連合に加盟できた。", "e": ["nisso_kyodo", "un"]},
+{"w": "国際連合", "a": [], "r": "こくさいれんごう", "d": "第二次世界大戦後につくられた、世界の平和と安全を守る国際組織。安全保障理事会の常任理事国は拒否権をもつ。", "f": "日本の加盟は日ソ共同宣言のあと。国際連盟（戦前）と区別する。", "e": ["un", "kokuren"]},
+{"w": "高度経済成長", "r": "こうどけいざいせいちょう", "d": "1950年代半ばから約20年続いた、経済が急速に成長した時期。", "f": "朝鮮戦争の特需のあとに始まり、石油危機で終わった。公害問題も起きた。", "e": ["olympic", "kogai", "oil"]},
+{"w": "公害", "r": "こうがい", "d": "工場の排水やけむりなどで、人々の健康や生活環境に被害が出ること。水俣病など四大公害病が問題になった。", "f": "高度経済成長の中で深刻になり、公害対策基本法がつくられ、のちに環境庁ができた。", "e": ["kogai"]},
+{"w": "日韓基本条約", "r": "にっかんきほんじょうやく", "d": "日本が韓国政府を朝鮮半島の唯一の合法的な政府と認め、国交を正常化した条約。", "f": "東京オリンピックの翌年。", "e": ["nikkan"]},
+{"w": "沖縄の復帰", "a": ["沖縄が日本に復帰"], "r": "おきなわのふっき", "d": "アメリカの統治下にあった沖縄が日本に返されたこと。アメリカ軍基地は多く残った。", "f": "佐藤栄作首相のとき。同じ年の9月に日中共同声明。", "e": ["okinawa", "nicchukyodo"]},
+{"w": "非核三原則", "r": "ひかくさんげんそく", "d": "核兵器を「もたず、つくらず、もちこませず」という方針。", "f": "沖縄の復帰を進めた佐藤栄作内閣のときに示された。", "e": ["okinawa"]},
+{"w": "日中共同声明", "r": "にっちゅうきょうどうせいめい", "d": "田中角栄首相が中国を訪れて発表し、中華人民共和国との国交を正常化した声明。", "f": "日中共同声明（1972）→日中平和友好条約（1978）。", "e": ["nicchukyodo", "nicchuheiwa"]},
+{"w": "日中平和友好条約", "r": "にっちゅうへいわゆうこうじょうやく", "d": "日本と中国が平和友好関係を発展させることを約束した条約。", "f": "日中共同声明の6年後。", "e": ["nicchuheiwa"]},
+{"w": "石油危機", "a": ["オイル・ショック"], "r": "せきゆきき", "d": "第四次中東戦争をきっかけに石油の値段が大きく上がり、世界の経済が混乱したこと。", "f": "日本の高度経済成長はこれで終わった。", "e": ["oil"]},
+{"w": "ベルリンの壁", "r": "べるりんのかべ", "d": "東ドイツが西ベルリンのまわりにつくった壁。冷戦の象徴だった。", "f": "壁の崩壊→東西ドイツ統一→ソ連解体。", "e": ["berlin", "doitsu", "soren"]},
+{"w": "PKO", "a": ["PKO協力法"], "r": "ぴーけーおー", "d": "国連平和維持活動。紛争地で停戦の監視などを行う。", "f": "冷戦後、日本はPKO協力法をつくり、自衛隊をカンボジアに派遣した。", "e": ["pko"]},
+{"w": "十字軍", "r": "じゅうじぐん", "d": "ローマ教皇の呼びかけで、聖地エルサレムをイスラム勢力からうばい返そうとした遠征軍。", "f": "約200年にわたりくり返された。日本では平安時代の後半、院政のころに始まった。", "e": ["crusade"]},
+{"w": "チンギス・ハン", "r": "ちんぎす・はん", "d": "モンゴル民族を統一し、モンゴル帝国を築いた人物。", "f": "孫のフビライが国号を元とし、日本に攻めてきた（元寇）。", "e": ["genghis", "bunei"]},
+{"w": "新航路", "a": ["大航海時代"], "r": "しんこうろ", "d": "アジアの香辛料などを求めて、ヨーロッパの人々が海の新しい道を開いたこと。", "f": "コロンブス→バスコ・ダ・ガマ→マゼラン。その流れで鉄砲やキリスト教が日本に伝わった。", "e": ["columbus", "magellan", "teppo"]},
+{"w": "宗教改革", "r": "しゅうきょうかいかく", "d": "ルターらがカトリック教会のあり方を批判して始めた改革。プロテスタントが生まれた。", "f": "宗教改革→カトリック側がイエズス会をつくる→ザビエルが日本へ。", "e": ["luther", "xavier"]},
+{"w": "免罪符", "r": "めんざいふ", "d": "買えば罪がゆるされるとして、カトリック教会が売り出した札。", "f": "ルターはこの販売を批判して宗教改革を始めた。", "e": ["luther"]},
+{"w": "ピルグリム・ファーザーズ", "a": ["メイフラワー号"], "r": "ぴるぐりむ・ふぁーざーず", "d": "国王が国教会を強制したため、信仰の自由を求めてメイフラワー号で北アメリカに移住したピューリタンの一団。", "f": "移住は名誉革命より約70年前、ピューリタン革命よりも前。名誉革命が移住の原因ではない。", "e": ["pilgrim", "puritan", "meiyo"], "s": "S11"},
+{"w": "ピューリタン", "r": "ぴゅーりたん", "d": "イギリスのプロテスタントの一派（清教徒）。国教会の改革を求めた。", "f": "国王の弾圧から北アメリカへ移住する人が出た（1620年メイフラワー号）。国内に残った人々は議会側としてピューリタン革命を起こした。", "e": ["pilgrim", "puritan"], "s": "S11"},
+{"w": "ピューリタン革命", "r": "ぴゅーりたんかくめい", "d": "イギリスで、クロムウェルの率いる議会側が国王と戦い、国王を処刑して共和政を始めた革命。", "f": "メイフラワー号の移住より後、名誉革命より前。イギリスの革命は「ピューリタン革命→名誉革命」の順。", "e": ["puritan", "pilgrim", "meiyo"], "s": "S11"},
+{"w": "名誉革命", "r": "めいよかくめい", "d": "イギリスで、議会が国王を追放し、オランダから新しい王をむかえた革命。血を流さなかったので名誉革命という。", "f": "ピューリタン革命より後。翌年に権利章典。アメリカの独立はその約90年後で、名誉革命が移住や独立の直接の原因ではない。", "e": ["meiyo", "kenri", "dokuritsu"], "s": "S11"},
+{"w": "権利章典", "r": "けんりしょうてん", "d": "名誉革命のあと、議会の権利と国民の自由を国王に認めさせた文書。立憲君主制が確立した。", "f": "名誉革命の翌年。", "e": ["kenri"], "s": "S11"},
+{"w": "独立宣言", "a": ["アメリカ独立宣言"], "r": "どくりつせんげん", "d": "北アメリカの13植民地がイギリスからの独立を宣言した文書。人は生まれながらに平等で、生命・自由・幸福追求の権利をもつとした。", "f": "独立戦争の翌年。フランス革命（人権宣言）より13年前。独立を助けたフランスは財政が苦しくなり、革命につながった。", "e": ["dokuritsu", "dokuritsu_war", "france"], "s": "S11"},
+{"w": "フランス革命", "r": "ふらんすかくめい", "d": "国王の政治と身分制度に反対する人々がバスチーユ牢獄をおそって始まった革命。人権宣言が出された。", "f": "アメリカ独立宣言より後。混乱の中でナポレオンが皇帝になった。", "e": ["france", "napoleon", "dokuritsu"], "s": "S11"},
+{"w": "人権宣言", "r": "じんけんせんげん", "d": "フランス革命で出された、人は生まれながらに自由で平等であることなどを宣言した文書。", "f": "アメリカ独立宣言の影響を受けている。", "e": ["france"], "s": "S11"},
+{"w": "アヘン戦争", "r": "あへんせんそう", "d": "イギリスが清にアヘンを密輸したことから起きた戦争。清が敗れ、南京条約を結んだ。", "f": "清の敗北を知った幕府は、異国船打払令をゆるめた。", "e": ["ahen", "ikokusen"]},
+{"w": "太平天国の乱", "a": ["太平天国"], "r": "たいへいてんごくのらん", "d": "アヘン戦争後の重い税に苦しむ清の農民らが、洪秀全を中心に起こした反乱。", "f": "アヘン戦争のあと。", "e": ["taihei"]},
+{"w": "インド大反乱", "r": "いんどだいはんらん", "d": "イギリスの支配に反対して、インドの兵士（シパーヒー）らが起こした反乱。", "f": "鎮圧後、イギリスはインドを直接支配した。日本では日米修好通商条約のころ。", "e": ["sepoy"]},
+{"w": "南北戦争", "r": "なんぼくせんそう", "d": "奴隷制などをめぐって、アメリカの北部と南部が戦った内戦。リンカン大統領が奴隷解放宣言を出した。", "f": "日本の開国直後。この戦争でアメリカのアジアへの関わりが弱まった。", "e": ["nanboku_us"]},
+{"w": "十三植民地", "a": ["13植民地"], "r": "じゅうさんしょくみんち", "d": "イギリスが北アメリカの東海岸につくった13の植民地。アメリカ合衆国のもとになった。", "f": "本国が課税を強めたことに反発して独立戦争を起こした。", "e": ["dokuritsu_war", "dokuritsu"], "s": "S11"},
+{"w": "日本書紀", "r": "にほんしょき", "d": "奈良時代にまとめられた、国の正式な歴史書。漢文で書かれた。", "f": "『古事記』の8年後。", "e": ["shoki", "kojiki"]},
+{"w": "古事記", "r": "こじき", "d": "奈良時代の初めにまとめられた歴史書。神話や伝説から天皇の系譜までを記した。", "f": "平城京に移ってまもなく。8年後に『日本書紀』。", "e": ["kojiki", "shoki"]},
+{"w": "国分寺", "r": "こくぶんじ", "d": "聖武天皇が国ごとに建てさせた寺。尼寺は国分尼寺。", "f": "都の東大寺が全国の国分寺の中心。", "e": ["kokubunji", "daibutsu"]},
+{"w": "鑑真", "r": "がんじん", "d": "唐の高僧。何度も航海に失敗し、目が見えなくなりながら来日して、正しい仏教の戒律を伝えた。唐招提寺を開いた。", "f": "大仏の完成の翌年に来日。", "e": ["ganjin"]},
+{"w": "最澄", "r": "さいちょう", "d": "唐で学び、比叡山に延暦寺を建てて天台宗を広めた僧。", "f": "空海と同じ遣唐使で唐に渡った。", "e": ["saicho"]},
+{"w": "空海", "r": "くうかい", "d": "唐で学び、高野山に金剛峯寺を建てて真言宗を広めた僧。", "f": "最澄と同じ遣唐使で唐に渡った。", "e": ["saicho"]},
+{"w": "藤原純友", "r": "ふじわらのすみとも", "d": "瀬戸内海で海賊を率いて反乱を起こした元役人。", "f": "平将門の反乱とほぼ同じころ。", "e": ["sumitomo", "masakado"]},
+{"w": "平将門", "r": "たいらのまさかど", "d": "関東で反乱を起こし、自ら「新皇」と名のった武士。", "f": "藤原純友の反乱とほぼ同じころ。武士の力が注目されるようになった。", "e": ["masakado", "sumitomo"]},
+{"w": "マグナ・カルタ", "r": "まぐな・かるた", "d": "イギリスの貴族が国王に認めさせた文書。国王も法に従うべきだという考えのもとになった。", "f": "日本では鎌倉時代、承久の乱の少し前。", "e": ["magna"]},
+{"w": "フビライ", "a": ["フビライ・ハン"], "r": "ふびらい", "d": "チンギス・ハンの孫。国号を元とし、日本に服属を求めて2度軍を送った。", "f": "チンギス・ハン→フビライ→元寇。", "e": ["kublai", "bunei", "koan"]},
+{"w": "銀閣", "r": "ぎんかく", "d": "8代将軍足利義政が京都の東山に建てた建物。東山文化を代表する。", "f": "応仁の乱のあと。金閣（足利義満・北山文化）より後。", "e": ["ginkaku", "kinkaku"]},
+{"w": "金閣", "r": "きんかく", "d": "3代将軍足利義満が京都の北山に建てた建物。北山文化を代表する。", "f": "銀閣より約90年前。", "e": ["kinkaku", "ginkaku"]},
+{"w": "書院造", "r": "しょいんづくり", "d": "床の間やたたみ、ふすま、障子などをもつ部屋のつくり。今の和室のもと。", "f": "東山文化（銀閣のころ）。", "e": ["ginkaku"]},
+{"w": "バスコ・ダ・ガマ", "a": ["ガマ"], "r": "ばすこ・だ・がま", "d": "アフリカの南端を回ってインドに着いたポルトガルの航海者。", "f": "コロンブスの西インド諸島到達の6年後。", "e": ["gama", "columbus"]},
+{"w": "安土城", "r": "あづちじょう", "d": "織田信長が琵琶湖のほとりに築いた城。天守をもつ壮大な城で、城下では楽市・楽座が行われた。", "f": "長篠の戦いの翌年に築き始めた。", "e": ["azuchi"]},
+{"w": "大阪の陣", "a": ["大阪夏の陣"], "r": "おおさかのじん", "d": "徳川家康が大阪城の豊臣氏をほろぼした戦い。冬の陣と夏の陣がある。", "f": "夏の陣のあと、同じ年に武家諸法度が出された。", "e": ["osaka_natsu", "bukeshohatto"]},
+{"w": "明暦の大火", "r": "めいれきのたいか", "d": "江戸の大部分を焼いた大火事。", "f": "復興費などで幕府の財政が苦しくなり始めた。", "e": ["meireki"]},
+{"w": "徳川綱吉", "r": "とくがわつなよし", "d": "5代将軍。学問（朱子学）をすすめ、生類憐みの令で動物を大切にさせた。", "f": "明暦の大火のあと。新井白石の政治の前。", "e": ["tsunayoshi"]},
+{"w": "生類憐みの令", "r": "しょうるいあわれみのれい", "d": "徳川綱吉が出した、犬をはじめ生き物の殺生を禁じた法令。", "f": "綱吉の死後に廃止された。", "e": ["tsunayoshi"]},
+{"w": "新井白石", "r": "あらいはくせき", "d": "6・7代将軍に仕えた学者。貨幣の質をもとにもどし、長崎貿易を制限した（正徳の治）。", "f": "綱吉のあと、吉宗の前。", "e": ["hakuseki"]},
+{"w": "天明のききん", "r": "てんめいのききん", "d": "冷害や浅間山の噴火で起きた大ききん。各地で百姓一揆や打ちこわしが起きた。", "f": "田沼意次の政治のときに起き、田沼の失脚と寛政の改革につながった。", "e": ["tenmei", "kansei"]},
+{"w": "打ちこわし", "r": "うちこわし", "d": "都市の人々が、米を買いしめた商人の家などをおそったこと。", "f": "ききんの時に多い。", "e": ["tenmei"]},
+{"w": "伊能忠敬", "r": "いのうただたか", "d": "全国を歩いて測量し、正確な日本地図をつくった人物。", "f": "寛政の改革のあと、蝦夷地の測量から始めた。", "e": ["ino"]},
+{"w": "フェートン号", "r": "ふぇーとんごう", "d": "長崎に侵入したイギリスの軍艦。", "f": "この事件のあと外国船への警戒が強まり、異国船打払令につながった。", "e": ["phaeton", "ikokusen"]},
+{"w": "蛮社の獄", "r": "ばんしゃのごく", "d": "幕府の外国船への対応を批判した蘭学者の渡辺崋山と高野長英が処罰された事件。", "f": "異国船打払令のあと、天保の改革の直前。", "e": ["bansha", "ikokusen"]},
+{"w": "薪水給与令", "r": "しんすいきゅうよれい", "d": "外国船に燃料（薪）と水を与えて帰らせる方針。", "f": "アヘン戦争で清が敗れたことを知り、異国船打払令をゆるめた。", "e": ["shinsui", "ikokusen", "ahen"]},
+{"w": "南京条約", "r": "なんきんじょうやく", "d": "アヘン戦争の講和条約。清は香港をイギリスにゆずり、5つの港を開いた。", "f": "アヘン戦争のあと。", "e": ["nankin", "ahen"]},
+{"w": "奴隷解放宣言", "r": "どれいかいほうせんげん", "d": "南北戦争中にリンカン大統領が出した、奴隷の解放を宣言したもの。", "f": "日本では薩英戦争と同じ年。", "e": ["lincoln", "nanboku_us"]},
+{"w": "リンカン", "a": ["リンカーン"], "r": "りんかん", "d": "南北戦争のときのアメリカ大統領。「人民の、人民による、人民のための政治」の演説で知られる。", "f": "南北戦争中に奴隷解放宣言を出した。", "e": ["lincoln"]},
+{"w": "生麦事件", "r": "なまむぎじけん", "d": "薩摩藩の大名行列を横切ったイギリス人を、藩士が殺傷した事件。", "f": "翌年の薩英戦争の原因。", "e": ["namamugi", "satsuei"]},
+{"w": "薩英戦争", "r": "さつえいせんそう", "d": "生麦事件の報復で、イギリス艦隊が鹿児島を攻撃した戦い。", "f": "薩摩藩は攘夷が無理だと知り、その後イギリスに近づいた。", "e": ["satsuei"]},
+{"w": "四国艦隊下関砲撃事件", "a": ["4か国の艦隊"], "r": "しこくかんたいしものせきほうげきじけん", "d": "イギリス・フランス・アメリカ・オランダの艦隊が、長州藩の下関砲台を攻撃して占領した事件。", "f": "前年の長州藩の外国船砲撃への報復。長州藩は攘夷をあきらめた。", "e": ["shimonoseki_bombard", "choshu"]},
+{"w": "富岡製糸場", "r": "とみおかせいしじょう", "d": "群馬県につくられた官営の製糸工場。フランスの技術を取り入れた。", "f": "殖産興業の代表。", "e": ["tomioka"]},
+{"w": "殖産興業", "r": "しょくさんこうぎょう", "d": "政府が工場を建てるなどして、近代的な産業を育てた政策。", "f": "富岡製糸場など。富国強兵の一つ。", "e": ["tomioka"]},
+{"w": "文明開化", "r": "ぶんめいかいか", "d": "明治の初め、欧米の文化や生活様式が取り入れられたこと。れんが造りの建物、ガス灯、鉄道など。", "f": "鉄道の開通や太陽暦の採用。", "e": ["tetsudo"]},
+{"w": "征韓論", "r": "せいかんろん", "d": "武力を背景に朝鮮を開国させようという主張。", "f": "岩倉使節団の留守中に西郷隆盛らが進めたが、帰国した大久保利通らが反対し、西郷・板垣は政府を去った。", "e": ["seikan"]},
+{"w": "江華島事件", "r": "こうかとうじけん", "d": "日本の軍艦が朝鮮の江華島付近で砲撃を受け、反撃した事件。", "f": "翌年の日朝修好条規のきっかけ。", "e": ["kanghwa", "nitcho"]},
+{"w": "日朝修好条規", "r": "にっちょうしゅうこうじょうき", "d": "日本が朝鮮を開国させた条約。日本の領事裁判権を認めさせるなど朝鮮に不利な内容だった。", "f": "江華島事件の翌年。", "e": ["nitcho", "kanghwa"]},
+{"w": "自由党", "r": "じゆうとう", "d": "板垣退助がつくった政党。フランス流の自由主義を主張した。", "f": "国会開設の勅諭のあと。", "e": ["jiyuto"]},
+{"w": "立憲改進党", "r": "りっけんかいしんとう", "d": "大隈重信がつくった政党。イギリス流の議会政治をめざした。", "f": "自由党の翌年。", "e": ["kaishinto"]},
+{"w": "秩父事件", "r": "ちちぶじけん", "d": "埼玉県の秩父地方で、借金に苦しむ農民が自由党員とともに起こした武装蜂起。", "f": "自由民権運動の激化事件の一つ。", "e": ["chichibu"]},
+{"w": "教育勅語", "r": "きょういくちょくご", "d": "天皇への忠誠や親孝行などを国民の道徳として示し、教育の柱としたもの。", "f": "大日本帝国憲法の翌年。", "e": ["chokugo"]},
+{"w": "足尾銅山", "a": ["足尾鉱毒"], "r": "あしおどうざん", "d": "栃木県の銅山。鉱毒が渡良瀬川に流れ、下流の農業や漁業に大きな被害を出した。", "f": "田中正造が議会で取り上げ、のちに天皇に直訴しようとした。", "e": ["ashio"]},
+{"w": "田中正造", "r": "たなかしょうぞう", "d": "衆議院議員として足尾銅山の鉱毒問題の解決に生涯をかけた人物。", "f": "", "e": ["ashio"]},
+{"w": "義和団事件", "r": "ぎわだんじけん", "d": "清で、外国の勢力を追い出そうとする義和団が起こした反乱。日本を含む8か国が出兵してしずめた。", "f": "鎮圧後もロシアが満州に兵を残したことが、日英同盟→日露戦争につながった。", "e": ["giwadan", "nichiei"]},
+{"w": "青鞜社", "r": "せいとうしゃ", "d": "平塚らいてうらがつくった女性の文学団体。雑誌『青鞜』で女性の解放を訴えた。", "f": "のちに新婦人協会がつくられ、女性の政治参加を求めた。", "e": ["seito"]},
+{"w": "平塚らいてう", "r": "ひらつからいちょう", "d": "「元始、女性は実に太陽であった」と書き、女性の解放を訴えた人物。", "f": "青鞜社をつくった。", "e": ["seito"]},
+{"w": "護憲運動", "a": ["大正政変"], "r": "ごけんうんどう", "d": "憲法にもとづく政治を守ることを求めた運動。民衆の力で桂太郎内閣がたおれた（大正政変）。", "f": "大正時代の初め。大正デモクラシーの始まり。", "e": ["taisho_seihen"]},
+{"w": "大正デモクラシー", "r": "たいしょうでもくらしー", "d": "大正時代に高まった、民主主義を求める風潮。", "f": "護憲運動→原敬の政党内閣→普通選挙法。", "e": ["taisho_seihen", "hara", "futsu"]},
+{"w": "吉野作造", "r": "よしのさくぞう", "d": "民本主義を唱え、政治に民衆の考えを反映させることを主張した学者。", "f": "大正デモクラシーを支えた。", "e": ["taisho_seihen"]},
+{"w": "全国水平社", "r": "ぜんこくすいへいしゃ", "d": "部落差別からの解放をめざしてつくられた団体。", "f": "大正デモクラシーの中で、さまざまな社会運動が高まった。", "e": ["suiheisha"]},
+{"w": "ラジオ放送", "r": "らじおほうそう", "d": "大正時代の終わりに始まった放送。大衆文化を広げた。", "f": "普通選挙法と同じ年。", "e": ["radio"]},
+{"w": "金融恐慌", "r": "きんゆうきょうこう", "d": "銀行の経営不安から預金者が殺到し、多くの銀行が休業した不景気。", "f": "世界恐慌の2年前。", "e": ["kinyu", "kyoko"]},
+{"w": "ニューディール政策", "a": ["ニューディール"], "r": "にゅーでぃーるせいさく", "d": "世界恐慌に対し、アメリカのローズベルト大統領が行った政策。公共事業で失業者を救った。", "f": "イギリス・フランスはブロック経済で対応した。", "e": ["newdeal", "kyoko"]},
+{"w": "ブロック経済", "r": "ぶろっくけいざい", "d": "本国と植民地の間で貿易を囲いこみ、外国の商品に高い関税をかける政策。", "f": "世界恐慌のあと、イギリスやフランスが行った。", "e": ["kyoko"]},
+{"w": "ミッドウェー海戦", "r": "みっどうぇーかいせん", "d": "太平洋のミッドウェー島付近で、日本海軍がアメリカ海軍に大敗した戦い。", "f": "太平洋戦争の戦局の転換点。", "e": ["midway"]},
+{"w": "学童疎開", "r": "がくどうそかい", "d": "空襲を避けるため、都市の小学生を地方に集団で移したこと。", "f": "太平洋戦争の末期。", "e": ["sokai"]},
+{"w": "財閥解体", "r": "ざいばつかいたい", "d": "日本経済を支配していた三井・三菱などの財閥を解体したこと。", "f": "GHQの経済の民主化。農地改革とならぶ改革。", "e": ["zaibatsu"]},
+{"w": "NATO", "a": ["北大西洋条約機構"], "r": "なとー", "d": "アメリカと西ヨーロッパの国々がつくった軍事同盟。", "f": "冷戦の中でできた。東側はワルシャワ条約機構をつくった。", "e": ["nato"]},
+{"w": "自衛隊", "r": "じえいたい", "d": "日本の防衛を任務とする組織。", "f": "警察予備隊（朝鮮戦争のとき）→保安隊→自衛隊。", "e": ["jieitai", "korea"]},
+{"w": "第五福竜丸", "r": "だいごふくりゅうまる", "d": "アメリカの水爆実験で被ばくした日本の漁船。", "f": "これをきっかけに原水爆禁止運動が広がった。", "e": ["bikini"]},
+{"w": "アジア・アフリカ会議", "r": "あじあ・あふりかかいぎ", "d": "インドネシアのバンドンで開かれた、アジア・アフリカの国々の会議。平和十原則を発表した。", "f": "植民地から独立した国々が、冷戦のどちらにもつかない立場を示した。", "e": ["aa"]},
+{"w": "55年体制", "r": "ごじゅうごねんたいせい", "d": "自由民主党が政権をにぎり、日本社会党が野党第一党となる体制。38年続いた。", "f": "自民党の結成から始まった。", "e": ["system55"]},
+{"w": "所得倍増計画", "r": "しょとくばいぞうけいかく", "d": "池田勇人内閣が打ち出した、国民の所得を10年で2倍にする計画。", "f": "安保闘争のあと。高度経済成長を後押しした。", "e": ["ikeda"]},
+{"w": "キューバ危機", "r": "きゅーばきき", "d": "ソ連がキューバにミサイル基地をつくろうとし、米ソが核戦争の寸前までいった出来事。", "f": "冷戦の中でもっとも緊張が高まった。", "e": ["cuba"]},
+{"w": "環境庁", "r": "かんきょうちょう", "d": "公害対策や自然保護のためにつくられた国の役所。今の環境省。", "f": "公害対策基本法の後。", "e": ["kankyocho", "kogai"]},
+{"w": "マルタ会談", "r": "まるたかいだん", "d": "アメリカとソ連の首脳が地中海のマルタ島で会い、冷戦の終結を宣言した会談。", "f": "ベルリンの壁の崩壊の翌月。", "e": ["malta", "berlin"]},
+{"w": "EU", "a": ["ヨーロッパ連合"], "r": "いーゆー", "d": "ヨーロッパの国々がつくった、経済や政治の協力のための組織。共通通貨ユーロを使う国が多い。", "f": "冷戦の終わりのあとに発足。", "e": ["eu"]},
+{"w": "京都議定書", "r": "きょうとぎていしょ", "d": "地球温暖化防止京都会議で採択された、先進国に温室効果ガスの削減を義務づけた取り決め。", "f": "のちに2015年のパリ協定が結ばれた。", "e": ["kyotogi"]},
+{"w": "同時多発テロ", "r": "どうじたはつてろ", "d": "アメリカで旅客機が乗っ取られ、ニューヨークのビルなどに突入したテロ事件。", "f": "21世紀の最初の年。", "e": ["tero"]},
+{"w": "東日本大震災", "r": "ひがしにほんだいしんさい", "d": "東北地方の太平洋沖で起きた大地震と大津波による災害。原子力発電所の事故も起きた。", "f": "", "e": ["higashi"]},
+{"w": "阪神・淡路大震災", "r": "はんしん・あわじだいしんさい", "d": "兵庫県南部を中心に起きた大地震による災害。", "f": "多くのボランティアが活動し「ボランティア元年」と呼ばれた。", "e": ["hanshin"]},
+{"w": "スエズ運河", "r": "すえずうんが", "d": "地中海と紅海を結ぶエジプトの運河。", "f": "開通でヨーロッパとアジアの航路が短くなった。", "e": ["suez"]},
+{"w": "大西洋憲章", "r": "たいせいようけんしょう", "d": "アメリカとイギリスが戦後の世界の方針を示した宣言。国際連合のもとになった。", "f": "太平洋戦争の始まる4か月前。", "e": ["atlantic", "kokuren"]},
+{"w": "琉球王国", "r": "りゅうきゅうおうこく", "d": "尚氏が沖縄島を統一して建てた国。中国・日本・東南アジアを結ぶ中継貿易で栄えた。", "f": "江戸時代に薩摩藩の支配を受け、明治に沖縄県となった。", "e": ["ryukyu_sho", "satsuma_ryukyu", "ryukyu"]},
+{"w": "シャクシャイン", "r": "しゃくしゃいん", "d": "松前藩の不公平な取り引きに反発し、アイヌの人々を率いて戦った首長。", "f": "江戸時代の前半。", "e": ["ainu_shakushain"]},
+{"w": "アイヌ", "r": "あいぬ", "d": "北海道・樺太・千島などに古くから住んできた先住民族。", "f": "江戸時代は松前藩と交易。明治以降は同化政策がとられた。", "e": ["ainu_shakushain"]},
+{"w": "王政復古", "r": "おうせいふっこ", "d": "天皇中心の政治にもどすこと。", "f": "大政奉還と同じ年の12月に王政復古の大号令。", "e": ["oseifukko"]}
+]
+</script>
+
+<script>
+{
+const SOURCES={
+S1:"国立国会図書館「史料にみる日本の近代」年表",
+S2:"静岡県立中央図書館 公開資料の関連年表",
+S3:"三重県「三重の文化」三重県の歴史年表",
+S4:"京都府立洛北高校 公開の学習資料",
+S5:"京都市の学校サイトで公開の年代暗記プリント",
+S6:"外務省「日中平和友好条約」ページ",
+S7:"群馬県教育委員会 オンラインサポート授業の資料",
+S8:"長崎県の史略年表",
+S9:"帝国書院 中学校歴史教科書の内容解説資料",
+S10:"東京外国語大学 日本史学習教材",
+S11:"千葉県教育委員会 学習プリント（欧米における近代化）",
+S0:"未照合（教科書で一般的な年）"};
+const EV={};JSON.parse(document.getElementById('events').textContent).forEach(e=>EV[e.id]=e);
+const QS=JSON.parse(document.getElementById('questions').textContent);
+const TM=JSON.parse(document.getElementById('terms').textContent);
+const T2E={};TM.forEach((t,i)=>(t.e||[]).forEach(id=>(T2E[id]=T2E[id]||new Set()).add(i)));
+const WORDS=[];TM.forEach((t,i)=>[t.w,...(t.a||[])].forEach(w=>WORDS.push([w,i])));WORDS.sort((a,b)=>b[0].length-a[0].length);
+const WI=Object.fromEntries(WORDS);
+const RX=new RegExp(WORDS.map(w=>w[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+const ph=s=>String(s??'').replace(/([一-龯々〆ヵヶぁ-ゖァ-ヺー）」』A-Za-z0-9])([のをにでとがはへもや])(?=[^ぁ-ゖ、。・，．）」』\u200b\s])/g,'$1$2\u200b').replace(/([^\u200b\s（「『])([（「『])/g,'$1\u200b$2').replace(/→/g,'→\u200b');
+const pe=s=>esc(ph(s));
+const link=s=>{s=String(s??'');let o='',i=0;s.replace(RX,(m,at)=>{o+=pe((i?s.slice(i,at).replace(/^([のをにでとがはへもや])(?=[^ぁ-ゖ、。・）」』\s])/,'$1\u200b'):s.slice(i,at)))+`<button class="tm" data-term="${WI[m]}">${esc(m)}</button>`;i=at+m.length;return m});return o+pe(i?s.slice(i).replace(/^([のをにでとがはへもや])(?=[^ぁ-ゖ、。・）」』\s])/,'$1\u200b'):s.slice(i))};
+const found=texts=>{const s=new Set();texts.forEach(x=>(String(x).match(RX)||[]).forEach(m=>s.add(WI[m])));return [...s]};
+const chips=ids=>ids.length?`<div class="terms">${ids.map(i=>`<button class="tchip" data-term="${i}">${esc(TM[i].w)}</button>`).join('')}</div>`:'';
+const KANA="アイウエオカ";
+const LV=[["基本","3つ・​流れが​はっきり"],["入試標準","4つ・​公立入試​レベル"],["入試応用","近い年・​言いかえ"],["難関","5〜6つ・​月まで"]];
+const ERAS=[["古代",-999,1184],["中世",1185,1572],["近世",1573,1867],["近代",1868,1945],["現代",1946,9999]];
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=e=>e.y*10000+(e.m||0)*100+(e.d||0);
+const JPE=[[250,'弥生'],[593,'古墳'],[710,'飛鳥'],[794,'奈良'],[1185,'平安'],[1333,'鎌倉'],[1573,'室町'],[1603,'安土桃山'],[1868,'江戸'],[1912,'明治'],[1926,'大正'],[1989,'昭和'],[2019,'平成'],[9999,'令和']];
+const eraName=e=>e.w?'世界の出来事（日本は'+JPE.find(r=>e.y<r[0])[1]+'時代）':e.era+'時代';
+const eraOf=y=>ERAS.findIndex(r=>y>=r[1]&&y<=r[2]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let S={mode:"exam",lv:1,eras:[0,1,2,3,4],type:"all",stat:{n:0,ok:0,streak:0,best:0},wrong:{},done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('narabe1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('narabe1',JSON.stringify({mode:S.mode,lv:S.lv,eras:S.eras,type:S.type,stat:S.stat,wrong:S.wrong,done:S.done}))}catch(e){}};
+let P=null; // 今の問題
+
+function itemsOf(q){return q.items.map(it=>typeof it==='string'?{e:it,t:EV[it].t}:{e:it.e,t:it.t})}
+function qEras(q){return [...new Set(itemsOf(q).map(i=>eraOf(EV[i.e].y)))]}
+function examPool(){return QS.filter(q=>q.lv===S.lv&&(S.type==='all'||q.type===S.type)&&qEras(q).some(x=>S.eras.includes(x)))}
+
+function makeDrill(){
+  const cfg=[{n:3,gap:60,win:9999},{n:4,gap:20,win:9999},{n:4,gap:3,win:150},{n:5,gap:0,win:70}][S.lv-1];
+  const pool=Object.values(EV).filter(e=>S.eras.includes(eraOf(e.y)));
+  for(let t=0;t<400;t++){
+    const first=pool[Math.floor(Math.random()*pool.length)];
+    const cand=shuffle(pool.filter(e=>Math.abs(e.y-first.y)<=cfg.win));
+    const pick=[first];
+    for(const e of cand){if(pick.length>=cfg.n)break;if(pick.every(p=>p.id!==e.id&&key(p)!==key(e)&&Math.abs(p.y-e.y)>=cfg.gap))pick.push(e)}
+    if(pick.length===cfg.n){const ids=pick.map(e=>e.id);return {id:'d:'+ids.slice().sort().join(','),lv:S.lv,type:'年代',drill:1,theme:'年代ドリル',items:ids}}
+  }
+  return null;
+}
+function fromWrongId(id){if(id.startsWith('d:'))return {id,lv:0,type:'年代',drill:1,theme:'年代ドリル（復習）',items:id.slice(2).split(',')};return QS.find(q=>q.id===id)}
+
+function home(){
+  P=null;
+  const nW=Object.keys(S.wrong).length;
+  const ex=examPool(),left=ex.filter(q=>!S.done[q.id]).length;
+  const can=!(S.mode==='exam'&&!ex.length||S.mode==='review'&&!nW||S.mode!=='review'&&!S.eras.length);
+  const label=S.mode==='review'?(nW?`復習を始める（${nW}問）`:'復習する問題はありません'):S.mode==='exam'?(ex.length?`始める　この条件で${ex.length}問（未挑戦${left}問）`:'この条件の問題はありません'):'始める';
+  app.innerHTML=`<div class="home">
+  <section class="panel wide"><h2>練習のしかた</h2>
+   <div class="seg" role="group" aria-label="練習のしかた">
+    ${[["exam","入試型",`${QS.length}問・​解説つき`],["drill","年代ドリル","ランダムで​何問でも"],["review","復習",`まちがえた​問題 ${nW}`]].map(([k,a,b])=>`<button class="opt" data-mode="${k}" aria-pressed="${S.mode===k}"><span class="oi"><b>${a}</b><small>${b}</small></span></button>`).join('')}
+   </div></section>
+  ${S.mode==='review'?'':`<section class="panel"><h2>レベル</h2>
+   <div class="seg four" role="group" aria-label="レベル">
+    ${LV.map(([a,b],i)=>`<button class="opt" data-lv="${i+1}" aria-pressed="${S.lv===i+1}"><span class="oi"><b>Lv${i+1}　${a}</b><small>${b}</small></span></button>`).join('')}
+   </div></section>
+  <section class="panel"><h2>時代</h2>
+   <div class="chips" role="group" aria-label="時代">${ERAS.map((r,i)=>`<button class="chip" data-era="${i}" aria-pressed="${S.eras.includes(i)}">${r[0]}</button>`).join('')}</div>
+   ${S.mode==='exam'?`<h2 style="margin-top:18px">問題のタイプ</h2>
+   <div class="chips" role="group" aria-label="タイプ">${[["all","すべて"],["因果","因果型（原因→結果）"],["年代","年代型（時期で見分ける）"]].map(([k,a])=>`<button class="chip" data-type="${k}" aria-pressed="${S.type===k}">${a}</button>`).join('')}</div>`:''}
+  </section>`}
+  <div class="wide"><button class="go" id="start" ${can?'':'disabled'}>${label}</button>
+  <div class="stats"><span>解いた数<b>${S.stat.n}</b></span><span>正解<b>${S.stat.ok}</b></span><span>連続正解<b>${S.stat.streak}</b></span><span>最高<b>${S.stat.best}</b></span></div></div>
+  <details class="about panel wide"><summary>このアプリについて</summary>
+   <ul>
+    <li>入試型の問題は、公開されている公立高校入試の問題集や解説記事で出ている出来事の組み合わせを参考に、文は新しく書きました。「入試では」の欄に、似た組み合わせが出た県を書いています。</li>
+    <li>「因果型」は原因と結果でつながる出来事、「年代型」は時期の知識で見分ける出来事です。</li>
+    <li>年は下の資料で照合しています。答え合わせの画面で、出来事ごとの照合元が見られます。「未照合」は教科書で一般的な年です。</li>
+    <li>語句の説明は教科書で一般的な内容をもとに書いています。</li>
+    <li>記録はこの端末のブラウザだけに残ります。名前などは集めていません。</li>
+   </ul>
+   <ul>${Object.entries(SOURCES).map(([k,v])=>`<li>${k}：${pe(v)}</li>`).join('')}</ul>
+  </details></div>`;
+}
+
+function start(){
+  let q=null;
+  if(S.mode==='exam'){const pool=examPool();const fresh=pool.filter(x=>!S.done[x.id]);q=shuffle(fresh.length?fresh:pool)[0]}
+  else if(S.mode==='drill')q=makeDrill();
+  else{const ids=Object.keys(S.wrong);q=fromWrongId(shuffle(ids)[0]);if(!q){delete S.wrong[ids[0]];save()}}
+  if(!q){home();return}
+  const its=itemsOf(q);
+  P={q,items:its,order:shuffle(its.map((_,i)=>i)),placed:[],hint:false,checked:false,count:(P?.count||0)+1};
+  play();
+}
+
+function play(){
+  const {q,items,order,placed}=P;const n=items.length;
+  const ids=found(items.map(i=>i.t));
+  app.innerHTML=`
+  <div class="top"><button class="back" id="home">← 設定にもどる</button><span class="sp"></span><span class="pill">第${P.count}問</span></div>
+  <section class="panel">
+   <div class="tags"><span class="tag">${q.lv?'Lv'+q.lv:'復習'}</span><span class="tag ${q.type==='因果'?'c':''}">${q.type==='因果'?'因果型':'年代型'}</span></div>
+   <div class="theme">${pe(q.theme)}</div>
+   <p class="ask">${KANA.slice(0,n).split('').join('・')}を、​年代の​古い​ものから​順に​並べよう。​カードを​タップすると、​上の​1番から​順に​入ります。​入れた​カードを​タップすると​外せます。</p>
+   <div class="play">
+    <div><p class="colh">あなたの答え（古い順）</p>
+     <div class="slots">${Array.from({length:n},(_,i)=>{const p=placed[i];return p===undefined?`<div class="slot"><span class="no">${i+1}</span><span class="tx"></span></div>`:`<button class="slot f" data-un="${i}" aria-label="${i+1}番目から外す"><span class="no">${i+1}</span><span class="tx"><span class="k">${KANA[order.indexOf(p)]}</span>${pe(items[p].t)}</span><span class="rm">外す</span></button>`}).join('')}</div></div>
+    <div><p class="colh">出来事カード</p>
+     <div class="pool">${order.map((ix,k)=>`<button class="cardb ${placed.includes(ix)?'used':''}" data-put="${ix}" ${placed.includes(ix)?'disabled aria-disabled="true"':''}><span class="ct"><span class="k">${KANA[k]}</span>${pe(items[ix].t)}</span>${P.hint?`<span class="hint">${pe(eraName(EV[items[ix].e]))}</span>`:''}</button>`).join('')}</div></div>
+   </div>
+   ${ids.length?`<div class="lbl">わからない語句はタップ</div>${chips(ids)}`:''}
+   <div class="acts"><button id="hint" ${P.hint?'disabled':''}>ヒント：時代を見る</button><button id="reset" ${placed.length?'':'disabled'}>やりなおし</button><button class="main" id="check" ${placed.length<n?'disabled':''}>答え合わせ</button></div>
+  </section>`;
+}
+
+function timeline(evs){
+  const ys=evs.map(e=>e.y),a=Math.min(...ys),b=Math.max(...ys),span=Math.max(b-a,1);
+  const ps=evs.map(e=>a===b?50:((e.y-a)/span*100)),gap=Math.min(7,100/(evs.length-1||1));
+  for(let i=1;i<ps.length;i++)if(ps[i]<ps[i-1]+gap)ps[i]=ps[i-1]+gap;
+  const last=ps[ps.length-1];if(last>100)for(let i=0;i<ps.length;i++)ps[i]=ps[i]*100/last;
+  return `<div class="tl" aria-hidden="true"><div class="bar"></div>${evs.map((e,i)=>`<div class="dot" style="left:${Math.max(0,ps[i])}%">${i+1}</div>`).join('')}<div class="y l" style="left:0">${a}年</div><div class="y r" style="left:100%">${b}年</div></div>`;
+}
+
+function flow(q,items,order,sorted){
+  const its=sorted.map(i=>EV[items[i].e]),ids=new Set(its.map(e=>e.id));
+  const a=its[0].y,b=its[its.length-1].y,span=b-a,pad=Math.min(15,Math.max(3,Math.round(span*.15)));
+  const world=its.some(e=>e.w);
+  const myT=new Set();its.forEach(e=>(T2E[e.id]||[]).forEach(x=>myT.add(x)));
+  let ex=Object.values(EV).filter(e=>!ids.has(e.id)&&e.y>=a-pad&&e.y<=b+pad&&(world||!e.w));
+  const sc=e=>{let s=0;(T2E[e.id]||[]).forEach(x=>{if(myT.has(x))s+=10});const d=Math.min(...its.map(i=>Math.abs(i.y-e.y)));return s-d/(span>150?40:8)};
+  ex=ex.sort((x,y)=>sc(y)-sc(x)).slice(0,span>150?8:10);
+  const all=[...its,...ex].sort((x,y)=>key(x)-key(y));
+  const ys=y=>all.filter(e=>e.y===y).length>1;
+  return `<ol class="flow">${all.map(e=>{const k=ids.has(e.id)?sorted.find(i=>items[i].e===e.id):-1;return `<li class="${k>=0?'it':''}"><span class="fy">${e.y}年${e.m&&ys(e.y)?e.m+'月':''}</span><span>${k>=0?`<span class="k">${KANA[order.indexOf(k)]}</span>`:''}${link(e.t)}</span></li>`}).join('')}</ol>`;
+}
+
+function sheet(i){
+  const t=TM[i],after=!P||P.checked;
+  const rel=(t.e||[]).map(id=>EV[id]).filter(Boolean).sort((x,y)=>key(x)-key(y));
+  const d=document.createElement('div');d.className='sheetbg';
+  d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.w)}"><button class="x" data-close aria-label="閉じる">×</button><h3>${esc(t.w)}</h3><div class="rd">${esc(t.r||'')}</div>
+   <p>${pe(t.d)}</p>
+   ${after?`${t.f?`<div class="lbl">前後の流れ</div><p style="margin:0">${pe(t.f)}</p>`:''}${rel.length?`<div class="lbl">関係する出来事</div><ul>${rel.map(e=>`<li><b>${e.y}年</b>　${pe(e.t)}</li>`).join('')}</ul>`:''}`:`<p class="rd">答え合わせのあとで、年や前後の流れも見られます。</p>`}
+   ${t.s?`<div class="src">照合：${esc(SOURCES[t.s])}</div>`:''}</div>`;
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.remove()});
+  document.body.appendChild(d);d.querySelector('.x').focus();
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.sheetbg')?.remove()});
+
+function check(){
+  const {q,items,order,placed}=P;
+  const sorted=items.map((it,i)=>i).sort((x,y)=>key(EV[items[x].e])-key(EV[items[y].e]));
+  const ok=sorted.every((v,i)=>placed[i]===v);
+  if(!P.checked){
+    P.checked=true;S.stat.n++;
+    if(ok){S.stat.ok++;S.stat.streak++;S.stat.best=Math.max(S.stat.best,S.stat.streak);delete S.wrong[q.id]}
+    else{S.stat.streak=0;S.wrong[q.id]=(S.wrong[q.id]||0)+1}
+    if(!q.drill)S.done[q.id]=1;save();
+  }
+  const evs=sorted.map(i=>EV[items[i].e]);
+  const sameY=y=>evs.filter(e=>e.y===y).length>1;
+  const ylab=e=>e.y+'年'+(e.m&&sameY(e.y)?e.m+'月':'');
+  const code=arr=>arr.map(i=>KANA[order.indexOf(i)]).join('→');
+  const gap=q.steps&&q.steps.length===items.length-1;
+  let html='';
+  sorted.forEach((ix,k)=>{
+    const e=EV[items[ix].e],mine=placed[k]===ix;
+    const nm=items[ix].t!==e.t?`<small>＝${link(e.t)}</small>`:'';
+    html+=`<div class="ev"><div class="evh"><span class="k">${KANA[order.indexOf(ix)]}</span><span class="yr">${ylab(e)}</span><span class="mk ${mine?'o':'x'}">${mine?'○ 正しい位置':'× ちがう位置'}</span></div><div class="bd">${link(items[ix].t)}${nm}<small>${pe(eraName(e))}${e.n?'。'+pe(e.n):''}</small><small class="src">年の照合：${pe(SOURCES[e.s]||SOURCES.S0)}</small></div></div>`;
+    if(gap&&k<sorted.length-1)html+=`<div class="arrow"><span>${link(q.steps[k])}</span></div>`;
+    else if(q.drill&&k<sorted.length-1){const d=evs[k+1].y-evs[k].y;html+=`<div class="arrow">${d?d+'年後':'同じ年のうちに'}${eraOf(evs[k].y)!==eraOf(evs[k+1].y)?'（'+ERAS[eraOf(evs[k+1].y)][0]+'へ）':''}</div>`}
+  });
+  const w=q.why;
+  const tids=found([...items.map(i=>i.t),...evs.map(e=>e.t),...(q.steps||[]),q.more||'']);sorted.forEach(i=>(T2E[items[i].e]||[]).forEach(x=>{if(!tids.includes(x))tids.push(x)}));
+  app.innerHTML=`
+  <div class="top"><button class="back" id="home">← 設定にもどる</button><span class="sp"></span><span class="pill">連続正解 ${S.stat.streak}</span></div>
+  <div class="res">
+  <section class="panel">
+   <div class="verdict ${ok?'ok':'ng'}"><span class="big" aria-hidden="true">${ok?'○':'×'}</span><div><div class="vt">${ok?'正解！':'おしい！'}</div><div class="codes"><span>正解</span><b>${code(sorted)}</b><span>あなた</span><span class="me">${code(placed)}</span></div></div></div>
+   <div class="tags"><span class="tag ${q.type==='因果'?'c':''}">${q.type==='因果'?'因果型：原因と結果でつながる':'年代型：時期の知識で見分ける'}</span></div>
+   <div class="theme">${pe(q.theme)}</div>
+   ${timeline(evs)}
+   <div class="lbl">${gap&&q.type==='因果'?'なぜこの順？':gap?'見分け方':q.drill?'並んだ順と年':'正しい順'}</div>
+   <div class="chain">${html}</div>
+   ${q.steps&&!gap?`<div class="lbl">${q.type==='因果'?'なぜこの順？':'見分け方'}</div><ol class="notes">${q.steps.map(s=>`<li>${link(s)}</li>`).join('')}</ol>`:''}
+   ${q.more?`<div class="more"><b>もっと知ろう</b><br>${link(q.more)}</div>`:''}
+   ${w?`<div class="why" id="why"><div class="q">考えよう：${pe(w.ask)}</div>${(P.wo=P.wo||shuffle(w.opts.map((o,i)=>i))).map(i=>`<button data-why="${i}">${pe(w.opts[i])}</button>`).join('')}<div id="whyr"></div></div>`:''}
+   ${q.ref?`<div class="ref">入試では：${pe(q.ref)}</div>`:''}
+  </section>
+  <section class="panel">
+   <details class="sec" open style="border:0;margin:0;padding:0"><summary>流れの年表 <small>朱色がこの問題の出来事</small></summary>${flow(q,items,order,sorted)}</details>
+   ${tids.length?`<details class="sec" open><summary>この問題の語句 <small>タップで説明</small></summary>${chips(tids.slice(0,18))}</details>`:''}
+   <div class="acts">${ok?'':'<button id="retry">もう一度並べる</button>'}<button class="main" id="next">次の問題へ</button></div>
+  </section>
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+app.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.term!==undefined){sheet(+d.term);return}
+  if(d.mode){S.mode=d.mode;save();home()}
+  else if(d.lv){S.lv=+d.lv;save();home()}
+  else if(d.era!==undefined){const i=+d.era;S.eras=S.eras.includes(i)?S.eras.filter(x=>x!==i):[...S.eras,i].sort();save();home()}
+  else if(d.type){S.type=d.type;save();home()}
+  else if(b.id==='start'){P=null;start()}
+  else if(b.id==='home')home();
+  else if(d.put!==undefined&&P){if(!P.placed.includes(+d.put)&&P.placed.length<P.items.length){P.placed.push(+d.put);play()}}
+  else if(d.un!==undefined&&P){P.placed.splice(+d.un,1);play()}
+  else if(b.id==='hint'){P.hint=true;play()}
+  else if(b.id==='reset'){P.placed=[];play()}
+  else if(b.id==='check')check();
+  else if(b.id==='retry'){P.placed=[];P.checked=true;play()}
+  else if(b.id==='next')start();
+  else if(d.why!==undefined&&P){const w=P.q.why,i=+d.why;document.querySelectorAll('#why button').forEach(x=>{x.disabled=true;if(+x.dataset.why===w.ans)x.classList.add('o');else if(x===b)x.classList.add('x')});document.getElementById('whyr').innerHTML=`<p style="margin:8px 0 0"><b>${i===w.ans?'正解！':'ざんねん。'}</b>${pe(w.exp)}</p>`}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#app',QS.map(q=>{const its=itemsOf(q),z=s=>s.replace(/\u200b/g,'');return {'問題':q.id,'レベル':'Lv'+q.lv,'タイプ':q.type,'テーマ':z(q.theme),'正しい順':its.slice().sort((a,b)=>key(EV[a.e])-key(EV[b.e])).map(i=>EV[i.e].y+'年 '+z(i.t)).join(' → ')}})));
+const h=window.claude?.hot;
+h?.snapshot(()=>({P}));
+const boot=d=>{if(d&&d.P&&d.P.q){P=d.P;P.checked?check():play()}else home()};
+h?.ready?h.ready(boot):boot(h?.data??{});
+}
+</script>
+</body>
+</html>
